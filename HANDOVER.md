@@ -19,7 +19,8 @@ Short status notes, newest phase first. Updated at the end of every phase.
   digestion, kidneys and bladder, reproduction, hormone glands, immune system.
 - German and English interface, light and dark mode, phone layout.
 - Installable and offline after the first visit.
-- Checks: type check, 6 unit tests, 5 browser smoke tests (including offline).
+- Checks: type check, 6 unit tests, 6 browser smoke tests (including offline and
+  retry after a failed download).
 
 ### Test on the tablet
 

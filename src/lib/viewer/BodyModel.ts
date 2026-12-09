@@ -34,20 +34,31 @@ export class BodyModel {
   private readonly handles = new Map<string, PartHandle>();
   private readonly byInstance = new Map<BatchedMesh, string[]>();
   private readonly material = new MeshStandardMaterial({ vertexColors: true, roughness: 0.62, metalness: 0 });
+  private attempt = 0;
 
-  /** Load every model file listed in the catalogue. `onProgress` receives 0..1. */
+  /**
+   * Load every model file listed in the catalogue. `onProgress` receives 0..1.
+   *
+   * Loading is all-or-nothing: parts are only added once every file has
+   * arrived, and a new call discards whatever an earlier call left behind, so
+   * a retry after a failed download never leaves duplicate parts in the scene.
+   */
   async load(baseUrl: string, catalogue: Catalogue, onProgress: (fraction: number) => void): Promise<void> {
+    const attempt = ++this.attempt;
+    this.clear();
+
     const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
     const partsById = new Map(catalogue.parts.map((p) => [p.id, p]));
     const totalBytes = catalogue.files.reduce((sum, f) => sum + f.bytes, 0);
     const loaded = new Map<string, number>();
     const report = () => {
+      if (attempt !== this.attempt) return;
       let sum = 0;
       for (const bytes of loaded.values()) sum += bytes;
       onProgress(Math.min(1, sum / totalBytes));
     };
 
-    await Promise.all(
+    const scenes = await Promise.all(
       catalogue.files.map(async (file) => {
         const gltf = await loader.loadAsync(`${baseUrl}${file.url}`, (event) => {
           loaded.set(file.id, event.loaded);
@@ -55,15 +66,30 @@ export class BodyModel {
         });
         loaded.set(file.id, file.bytes);
         report();
-        this.addFile(gltf.scene, partsById);
+        return gltf.scene;
       }),
     );
+    // A newer load() started while this one was waiting; its results win.
+    if (attempt !== this.attempt) return;
+
+    for (const scene of scenes) this.addFile(scene, partsById);
 
     this.bounds.makeEmpty();
     for (const batch of this.byInstance.keys()) {
       batch.computeBoundingBox();
       if (batch.boundingBox) this.bounds.union(batch.boundingBox);
     }
+  }
+
+  /** Remove every loaded part and free its GPU memory. */
+  private clear(): void {
+    for (const batch of this.byInstance.keys()) {
+      this.root.remove(batch);
+      batch.dispose();
+    }
+    this.byInstance.clear();
+    this.handles.clear();
+    this.bounds.makeEmpty();
   }
 
   private addFile(scene: Object3D, partsById: Map<string, Part>): void {
@@ -127,7 +153,8 @@ export class BodyModel {
   }
 
   dispose(): void {
-    for (const batch of this.byInstance.keys()) batch.dispose();
+    this.attempt++;
+    this.clear();
     this.material.dispose();
   }
 }

@@ -52,3 +52,28 @@ test('works offline after the first visit', async ({ page, context }) => {
   await page.reload();
   await expect(page.getByRole('navigation').getByRole('button')).toHaveCount(8, { timeout: 30_000 });
 });
+
+test.describe('without a service worker', () => {
+  // A service worker would answer from its cache and hide the simulated network failure.
+  test.use({ serviceWorkers: 'block' });
+
+  test('retrying after a failed download does not duplicate parts', async ({ page }) => {
+    let failed = false;
+    await page.route('**/models/heart.glb', (route) => {
+      if (failed) return route.continue();
+      failed = true;
+      return route.abort();
+    });
+    // Ignore the visit from beforeEach; start again with the failing route in place.
+    await page.goto('/');
+    await page.getByRole('button', { name: 'Erneut versuchen' }).click({ timeout: 30_000 });
+    await expect(page.getByRole('navigation').getByRole('button')).toHaveCount(8, { timeout: 30_000 });
+
+    const batches = await page.evaluate(() => {
+      const { viewer } = (window as unknown as { bodyExplorer: { viewer: { model: { root: { children: unknown[] } } } } })
+        .bodyExplorer;
+      return viewer.model.root.children.length;
+    });
+    expect(batches).toBe(3);
+  });
+});

@@ -117,6 +117,7 @@ export class Viewer {
   }
 
   async load(baseUrl: string, catalogue: Catalogue, onProgress: (fraction: number) => void): Promise<void> {
+    this.select(null);
     this.parts = new Map(catalogue.parts.map((p) => [p.id, p]));
     await this.model.load(baseUrl, catalogue, onProgress);
     this.addGroundShadow();
@@ -215,6 +216,13 @@ export class Viewer {
   }
 
   private addGroundShadow(): void {
+    if (this.shadow) {
+      this.scene.remove(this.shadow);
+      this.shadow.geometry.dispose();
+      (this.shadow.material as MeshBasicMaterial).map?.dispose();
+      (this.shadow.material as MeshBasicMaterial).dispose();
+      this.shadow = null;
+    }
     const size = 128;
     const canvas = document.createElement('canvas');
     canvas.width = canvas.height = size;
