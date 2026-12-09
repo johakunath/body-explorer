@@ -21,7 +21,6 @@
     "Ductus": "#E2C98F",
     "Nucleus": "#D9A9A0",
     "Gallbladder": "#5F8F52",
-    "Lymph-*": "#D98C84",
     "Trapezius": "#A8372F",
     "Artery": "#C8352B",
     "Vein": "#3D5FA8",
@@ -29,19 +28,126 @@
     "Pulmonary vein": "#C8352B"
   },
   "parts": [
-    { "part": "^Liver$", "material": "Organ", "color": "#7E3428" },
-    { "part": "^Kidney", "color": "#8E4335" },
-    { "part": "^Spleen$", "color": "#6B2B3A" },
-    { "part": "^Urinary bladder$", "color": "#E0C08A" },
-    { "part": "^Stomach$", "color": "#D99C90" },
-    { "part": "colon$|^Vermiform appendix$", "color": "#C98F7E" },
-    { "part": "^Jejunum$|^Duodenum$", "color": "#E0AFA0" },
-    { "part": "^Tongue$", "color": "#C8706B" },
-    { "part": "^Thyroid gland$", "color": "#A8553F" },
-    { "part": "lobe of thymus$", "color": "#D9B5A8" },
-    { "part": "^Suprarenal gland", "color": "#D9B46A" },
-    { "part": "(parotid|Sublingual|Submandibular) gland", "color": "#D9A98C" },
-    { "part": "^Pancreas$", "color": "#DDBA84" },
-    { "part": "^Testis|^Epididymis|^Prostate$|^Seminal gland|penis$", "color": "#D9B3A4" }
-  ]
+    {
+      "part": "^Liver$",
+      "material": "Organ",
+      "color": "#7E3428"
+    },
+    {
+      "part": "^Kidney",
+      "color": "#8E4335"
+    },
+    {
+      "part": "^Spleen$",
+      "color": "#6B2B3A"
+    },
+    {
+      "part": "^Urinary bladder$",
+      "color": "#E0C08A"
+    },
+    {
+      "part": "^Stomach$",
+      "color": "#D99C90"
+    },
+    {
+      "part": "colon$|^Vermiform appendix$",
+      "color": "#C98F7E"
+    },
+    {
+      "part": "^Jejunum$|^Duodenum$",
+      "color": "#E0AFA0"
+    },
+    {
+      "part": "^Tongue$",
+      "color": "#C8706B"
+    },
+    {
+      "part": "^Thyroid gland$",
+      "color": "#A8553F"
+    },
+    {
+      "part": "lobe of thymus$",
+      "color": "#D9B5A8"
+    },
+    {
+      "part": "^Suprarenal gland",
+      "color": "#D9B46A"
+    },
+    {
+      "part": "(parotid|Sublingual|Submandibular) gland",
+      "color": "#D9A98C"
+    },
+    {
+      "part": "^Pancreas$",
+      "color": "#DDBA84"
+    },
+    {
+      "part": "^Testis|^Epididymis|^Prostate$|^Seminal gland|penis$",
+      "color": "#D9B3A4"
+    },
+    {
+      "part": "^Sclera$",
+      "color": "#F2EEE8"
+    },
+    {
+      "part": "^Iris$",
+      "color": "#5B7A99"
+    },
+    {
+      "part": "^Lens$",
+      "color": "#E8EEF0"
+    },
+    {
+      "part": "^Retina$",
+      "color": "#C9836F"
+    },
+    {
+      "part": "^Jejunum and ileum$",
+      "color": "#E0AFA0"
+    }
+  ],
+  "files": {
+    "organs": {
+      "Lymph-*": "#D98C84"
+    },
+    "muscles": {
+      "*": "#B5574C",
+      "Ligament": "#E9E3D3",
+      "Tendon": "#E9E3D3",
+      "Cartilage": "#C4D5D8"
+    },
+    "vessels": {
+      "*": "#3D5FA8",
+      "Artery": "#C8352B",
+      "Vein": "#3D5FA8",
+      "Pulmonary artery": "#3D5FA8",
+      "Pulmonary vein": "#C8352B"
+    },
+    "nerves": {
+      "*": "#D9BBAE",
+      "Nerve": "#E3C255",
+      "Nerve-*": "#E3C255",
+      "Frontal lobe": "#DDB0A8",
+      "Parietal lobe": "#D8B79F",
+      "Temporal lobe": "#CFA7A2",
+      "Occipital lobe": "#C8AFA9",
+      "Limbic lobe": "#C79E98",
+      "Insula": "#C79E98",
+      "Interlobar sulci": "#B58C87",
+      "Cerebellum": "#C9998D",
+      "Nucleus": "#C9A59B"
+    },
+    "lymph": {
+      "*": "#9FB98C"
+    },
+    "joints": {
+      "*": "#E9E3D3",
+      "Cartilage": "#C4D5D8",
+      "Articular capsule": "#DDD3C0",
+      "Fat": "#E8D58A"
+    },
+    "skin": {
+      "*": "#E2BBA2"
+    }
+  }
 }

@@ -65,6 +65,108 @@
           "include": "aorta$|^Aortic arch$|vena cava|pulmonary (artery|vein)$|brachiocephalic (trunk|vein)$|common carotid artery$|subclavian (artery|vein)$|^Internal jugular vein$|^Common iliac (artery|vein)$|^(Left|Right) coronary artery$|^Coronary sinus$"
         }
       ]
+    },
+    {
+      "id": "vessels",
+      "curve": {
+        "bevelResolution": 1,
+        "resolutionU": 4
+      },
+      "excludeFiles": [
+        "heart"
+      ],
+      "sources": [
+        {
+          "collection": "5: Cardiovascular system",
+          "types": [
+            "CURVE"
+          ]
+        },
+        {
+          "collection": "5: Cardiovascular system",
+          "types": [
+            "MESH"
+          ],
+          "include": "plexus$|^Cavernous sinus$|^Anterior communicating artery$"
+        }
+      ]
+    },
+    {
+      "id": "muscles",
+      "sources": [
+        {
+          "collection": "4: Muscular system",
+          "types": [
+            "MESH"
+          ],
+          "within": "Muscles"
+        }
+      ]
+    },
+    {
+      "id": "nerves",
+      "curve": {
+        "bevelResolution": 1,
+        "resolutionU": 4
+      },
+      "sources": [
+        {
+          "collection": "7: Nervous system & Sense organs",
+          "types": [
+            "CURVE"
+          ],
+          "exclude": "^Central canal|^Ciliary body"
+        },
+        {
+          "collection": "7: Nervous system & Sense organs",
+          "types": [
+            "MESH"
+          ],
+          "exclude": "^White matter of telencephalon$|^Lateral ventricle$|^Third ventricle$|^Fourth ventricle$|^Interpeduncular fossa$|^Aqueduct of midbrain$|^Septal nuclei$|^Septum pellucidum$|^Posterior commissure$|^Stria medullaris thalami$|^Posterolateral tract$|of eyeball$|^Lacrimal (canaliculus|sac)$|^Nasolacrimal duct$|^Cornea$",
+          "chainExclude": "^Grey matter of|^Oculomotor complex|funiculus\\.g$|fasciculus\\.g$|horn of spinal cord\\.g$|^Intermediate zone|^Central structures of spinal cord|^White matter of telencephalon|^Internal ear|^Vestibulocochlear|segment of eyeball\\.[lr]$|^Lacrimal canaliculus\\.[lr]$|^Dura\\.g$|^Cranial dura\\.g$|^Cranial pia\\.g$"
+        }
+      ]
+    },
+    {
+      "id": "lymph",
+      "excludeFiles": [
+        "organs"
+      ],
+      "sources": [
+        {
+          "collection": "6: Lymphoid organs",
+          "types": [
+            "MESH"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "joints",
+      "sources": [
+        {
+          "collection": "3: Joints",
+          "types": [
+            "MESH"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "skin",
+      "skipModifiers": [
+        "SOLIDIFY",
+        "BOOLEAN"
+      ],
+      "sources": [
+        {
+          "collection": "9: Regions of human body",
+          "types": [
+            "MESH"
+          ],
+          "exclude": "^Hairs |hairs$"
+        }
+      ]
     }
   ]
 }

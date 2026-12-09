@@ -11,7 +11,7 @@ import {
 } from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
-import type { Catalogue, Part, SystemId } from '../data/catalogue';
+import type { Catalogue, ModelFile, Part, SystemId } from '../data/catalogue';
 
 interface PartHandle {
   part: Part;
@@ -27,29 +27,59 @@ interface PartHandle {
  * Each .glb file becomes one BatchedMesh: several hundred parts are drawn in a
  * single call but can still be shown, hidden and picked individually. Colours
  * live in the vertices, so one shared material covers everything.
+ *
+ * Files are loaded when a system they belong to is first shown, so opening
+ * the app does not wait for muscles or nerves nobody has asked for yet.
  */
 export class BodyModel {
   readonly root = new Group();
+  /** Extent of the parts loaded when the app opened; the camera's home view is fitted to it. */
   readonly bounds = new Box3();
   private readonly handles = new Map<string, PartHandle>();
   private readonly byInstance = new Map<BatchedMesh, string[]>();
+  private readonly pickable: BatchedMesh[] = [];
   private readonly material = new MeshStandardMaterial({ vertexColors: true, roughness: 0.62, metalness: 0 });
+  private readonly shellMaterial = new MeshStandardMaterial({
+    vertexColors: true,
+    roughness: 0.8,
+    metalness: 0,
+    transparent: true,
+    opacity: 0.3,
+    // The shell must never hide what is inside it.
+    depthWrite: false,
+  });
+  private readonly loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
+  private readonly visibleSystems = new Set<SystemId>();
+  private readonly loadedFiles = new Set<string>();
+  private readonly pending = new Map<string, Promise<void>>();
+  private baseUrl = '';
+  private files: ModelFile[] = [];
+  private partsById = new Map<string, Part>();
   private attempt = 0;
 
   /**
-   * Load every model file listed in the catalogue. `onProgress` receives 0..1.
+   * Start over with the given systems visible and load the files they need.
+   * `onProgress` receives 0..1.
    *
-   * Loading is all-or-nothing: parts are only added once every file has
-   * arrived, and a new call discards whatever an earlier call left behind, so
-   * a retry after a failed download never leaves duplicate parts in the scene.
+   * This first load is all-or-nothing: parts are only added once every file
+   * has arrived, and a new call discards whatever an earlier call left behind,
+   * so a retry after a failed download never leaves duplicate parts in the scene.
    */
-  async load(baseUrl: string, catalogue: Catalogue, onProgress: (fraction: number) => void): Promise<void> {
+  async load(
+    baseUrl: string,
+    catalogue: Catalogue,
+    systems: Iterable<SystemId>,
+    onProgress: (fraction: number) => void,
+  ): Promise<void> {
     const attempt = ++this.attempt;
     this.clear();
+    this.baseUrl = baseUrl;
+    this.files = catalogue.files;
+    this.partsById = new Map(catalogue.parts.map((p) => [p.id, p]));
+    for (const system of systems) this.visibleSystems.add(system);
 
-    const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
-    const partsById = new Map(catalogue.parts.map((p) => [p.id, p]));
-    const totalBytes = catalogue.files.reduce((sum, f) => sum + f.bytes, 0);
+    const files = this.files.filter((file) => file.systems.some((system) => this.visibleSystems.has(system)));
+    const totalBytes = files.reduce((sum, f) => sum + f.bytes, 0);
     const loaded = new Map<string, number>();
     const report = () => {
       if (attempt !== this.attempt) return;
@@ -59,8 +89,8 @@ export class BodyModel {
     };
 
     const scenes = await Promise.all(
-      catalogue.files.map(async (file) => {
-        const gltf = await loader.loadAsync(`${baseUrl}${file.url}`, (event) => {
+      files.map(async (file) => {
+        const gltf = await this.loader.loadAsync(`${baseUrl}${file.url}`, (event) => {
           loaded.set(file.id, event.loaded);
           report();
         });
@@ -72,13 +102,34 @@ export class BodyModel {
     // A newer load() started while this one was waiting; its results win.
     if (attempt !== this.attempt) return;
 
-    for (const scene of scenes) this.addFile(scene, partsById);
+    files.forEach((file, i) => this.addFile(file, scenes[i]));
 
-    this.bounds.makeEmpty();
     for (const batch of this.byInstance.keys()) {
       batch.computeBoundingBox();
       if (batch.boundingBox) this.bounds.union(batch.boundingBox);
     }
+  }
+
+  /** Download the files of a system that are not in the scene yet. Resolves at once if there are none. */
+  async ensureSystem(system: SystemId): Promise<void> {
+    const missing = this.files.filter((file) => file.systems.includes(system) && !this.loadedFiles.has(file.id));
+    await Promise.all(missing.map((file) => this.loadFile(file)));
+  }
+
+  private loadFile(file: ModelFile): Promise<void> {
+    let pending = this.pending.get(file.id);
+    if (!pending) {
+      const attempt = this.attempt;
+      pending = this.loader
+        .loadAsync(`${this.baseUrl}${file.url}`)
+        .then((gltf) => {
+          if (attempt === this.attempt && !this.loadedFiles.has(file.id)) this.addFile(file, gltf.scene);
+        })
+        // A failed download may be tried again; a finished one is remembered in loadedFiles.
+        .finally(() => this.pending.delete(file.id));
+      this.pending.set(file.id, pending);
+    }
+    return pending;
   }
 
   /** Remove every loaded part and free its GPU memory. */
@@ -88,11 +139,15 @@ export class BodyModel {
       batch.dispose();
     }
     this.byInstance.clear();
+    this.pickable.length = 0;
     this.handles.clear();
+    this.loadedFiles.clear();
+    this.pending.clear();
+    this.visibleSystems.clear();
     this.bounds.makeEmpty();
   }
 
-  private addFile(scene: Object3D, partsById: Map<string, Part>): void {
+  private addFile(file: ModelFile, scene: Object3D): void {
     scene.updateMatrixWorld(true);
     const meshes: Mesh[] = [];
     scene.traverse((object) => {
@@ -106,28 +161,34 @@ export class BodyModel {
       indexCount += mesh.geometry.index ? mesh.geometry.index.count : 0;
     }
 
-    const batch = new BatchedMesh(meshes.length, vertexCount, indexCount, this.material);
-    // Everything is opaque, so the per-frame depth sort would be wasted work.
+    const batch = new BatchedMesh(meshes.length, vertexCount, indexCount, file.shell ? this.shellMaterial : this.material);
+    // Nothing here needs back-to-front order, so the per-frame depth sort would be wasted work.
     batch.sortObjects = false;
     const ids: string[] = [];
 
     for (const mesh of meshes) {
-      const part = partsById.get(mesh.name);
+      const part = this.partsById.get(mesh.name);
       if (!part) continue;
       const geometryId = batch.addGeometry(mesh.geometry);
       const instanceId = batch.addInstance(geometryId);
       // Positions are quantised; the node matrix restores real-world metres.
       const matrix = mesh.matrixWorld.clone();
       batch.setMatrixAt(instanceId, matrix);
+      batch.setVisibleAt(instanceId, this.visibleSystems.has(part.system));
       ids[instanceId] = part.id;
       this.handles.set(part.id, { part, batch, instanceId, geometry: mesh.geometry, matrix });
     }
 
     this.byInstance.set(batch, ids);
+    if (!file.shell) this.pickable.push(batch);
+    this.loadedFiles.add(file.id);
     this.root.add(batch);
   }
 
+  /** Show or hide the loaded parts of a system. Call ensureSystem() first to have them loaded. */
   setSystemVisible(system: SystemId, visible: boolean): void {
+    if (visible) this.visibleSystems.add(system);
+    else this.visibleSystems.delete(system);
     for (const handle of this.handles.values()) {
       if (handle.part.system === system) handle.batch.setVisibleAt(handle.instanceId, visible);
     }
@@ -146,7 +207,7 @@ export class BodyModel {
 
   /** Id of the nearest visible part under the ray, or null. */
   pick(raycaster: Raycaster): string | null {
-    const hits = raycaster.intersectObjects([...this.byInstance.keys()], false);
+    const hits = raycaster.intersectObjects(this.pickable, false);
     const hit = hits[0];
     if (!hit || hit.batchId === undefined) return null;
     return this.byInstance.get(hit.object as BatchedMesh)?.[hit.batchId] ?? null;
@@ -156,5 +217,6 @@ export class BodyModel {
     this.attempt++;
     this.clear();
     this.material.dispose();
+    this.shellMaterial.dispose();
   }
 }

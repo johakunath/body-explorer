@@ -42,9 +42,26 @@ try {
       window.bodyExplorer.viewer.focus('liver');
     });
   });
+  await capture('search', { colorScheme: 'light' }, async (page) => {
+    await page.getByRole('combobox').fill('nier');
+  });
+  await capture('muscles', { colorScheme: 'light' }, async (page) => {
+    await page.evaluate(() => window.bodyExplorer.setSystem('muscles', true));
+  });
+  await capture('brain', { colorScheme: 'light' }, async (page) => {
+    await page.evaluate(async () => {
+      const app = window.bodyExplorer;
+      await app.setSystem('skeleton', false);
+      await app.setSystem('cardiovascular', false);
+      await app.reveal('frontal-lobe-l');
+    });
+  });
+  await capture('skin', { colorScheme: 'light' }, async (page) => {
+    await page.evaluate(() => window.bodyExplorer.setSystem('skin', true));
+  });
   await capture('overview-dark', { colorScheme: 'dark' });
   await capture('phone', { colorScheme: 'light', width: 390, height: 780 }, async (page) => {
-    await page.mouse.click(195, 250);
+    await page.evaluate(() => window.bodyExplorer.reveal('left-ventricle'));
   });
 } finally {
   await browser.close();

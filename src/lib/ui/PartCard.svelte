@@ -2,6 +2,7 @@
   import IconFocusCentered from '@tabler/icons-svelte/icons/focus-centered';
   import IconX from '@tabler/icons-svelte/icons/x';
   import type { Part } from '../data/catalogue';
+  import { partSubtitle, partTitle } from '../data/names';
   import { SYSTEM_BY_ID } from '../data/systems';
   import { i18n, t } from '../i18n.svelte';
 
@@ -14,6 +15,8 @@
   let { part, onfocus, onclose }: Props = $props();
 
   const system = $derived(SYSTEM_BY_ID.get(part.system));
+  const title = $derived(partTitle(part, i18n.locale));
+  const latin = $derived(partSubtitle(part, i18n.locale));
   const meta = $derived(
     [system?.label[i18n.locale], part.side ? t(part.side) : null].filter(Boolean).join(' · '),
   );
@@ -22,9 +25,9 @@
 <aside class="card surface" aria-live="polite">
   <header>
     <div class="titles">
-      <h1>{part.en}</h1>
-      {#if part.la && part.la.toLowerCase() !== part.en.toLowerCase()}
-        <p class="latin" lang="la">{part.la}</p>
+      <h1>{title}</h1>
+      {#if latin}
+        <p class="latin" lang="la">{latin}</p>
       {/if}
     </div>
     <button class="icon-button close" aria-label={t('close')} onclick={onclose}>

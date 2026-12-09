@@ -3,14 +3,13 @@
   --bg: #eceae5;
   --surface: rgba(255, 255, 255, 0.86);
   --surface-solid: #ffffff;
+  --surface-muted: rgba(255, 255, 255, 0.45);
   --text: #1c1c1e;
   --text-2: #5f5f66;
   --hairline: rgba(0, 0, 0, 0.08);
   --fill-hover: rgba(0, 0, 0, 0.05);
   --accent: #2463eb;
   --shadow: 0 1px 2px rgba(0, 0, 0, 0.05), 0 10px 30px rgba(0, 0, 0, 0.08);
-  --gap: 12px;
-  --inset: max(12px, env(safe-area-inset-left)) ;
   font-family: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
   font-size: 16px;
   line-height: 1.45;
@@ -22,6 +21,7 @@
     --bg: #141518;
     --surface: rgba(38, 39, 44, 0.84);
     --surface-solid: #26272c;
+    --surface-muted: rgba(38, 39, 44, 0.5);
     --text: #f2f2f4;
     --text-2: #a4a4ac;
     --hairline: rgba(255, 255, 255, 0.1);

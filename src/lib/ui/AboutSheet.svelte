@@ -37,6 +37,9 @@
       <a href={LINKS.ccBySa} target="_blank" rel="noopener">CC BY-SA 4.0</a>
     </p>
 
+    <h2>{t('aboutNames')}</h2>
+    <p>{t('aboutNamesText')}</p>
+
     <h2>{t('aboutCode')}</h2>
     <p>{t('aboutCodeText')}</p>
     <p class="links">

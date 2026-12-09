@@ -2,13 +2,17 @@
 
 export type SystemId =
   | 'skeleton'
+  | 'joints'
+  | 'muscles'
   | 'cardiovascular'
+  | 'nervous'
   | 'respiratory'
   | 'digestive'
   | 'urinary'
   | 'reproductive'
   | 'endocrine'
-  | 'immune';
+  | 'immune'
+  | 'skin';
 
 export interface Part {
   id: string;
@@ -19,10 +23,10 @@ export interface Part {
   en: string;
   /** Latin term, when the English name has an entry in TA2. */
   la: string | null;
+  /** German name, when one is known. */
+  de: string | null;
   ta2: number | null;
   side: 'left' | 'right' | null;
-  /** Enclosing groups from the source hierarchy, innermost first. */
-  group: string[];
   /** Centre and radius of the bounding box in metres, Y up. */
   center: [number, number, number];
   radius: number;
@@ -31,6 +35,10 @@ export interface Part {
 export interface ModelFile {
   id: string;
   url: string;
+  /** Body systems that have parts in this file. */
+  systems: SystemId[];
+  /** A see-through outer shell (the skin): drawn translucent and never picked. */
+  shell: boolean;
   parts: number;
   triangles: number;
   bytes: number;
