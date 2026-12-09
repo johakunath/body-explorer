@@ -54,6 +54,7 @@ export class Viewer {
   private readonly highlightGhost: MeshBasicMaterial;
   private highlight: Mesh[] = [];
   private parts = new Map<string, Part>();
+  private readonly wanted = new Map<SystemId, boolean>();
   private shadow: Mesh | null = null;
   private flight: Flight | null = null;
   private dirty = true;
@@ -116,10 +117,17 @@ export class Viewer {
     this.frame = requestAnimationFrame(this.tick);
   }
 
-  async load(baseUrl: string, catalogue: Catalogue, onProgress: (fraction: number) => void): Promise<void> {
+  /** Load the model with the given systems visible. Other systems are fetched when first shown. */
+  async load(
+    baseUrl: string,
+    catalogue: Catalogue,
+    systems: Iterable<SystemId>,
+    onProgress: (fraction: number) => void,
+  ): Promise<void> {
     this.select(null);
+    this.wanted.clear();
     this.parts = new Map(catalogue.parts.map((p) => [p.id, p]));
-    await this.model.load(baseUrl, catalogue, onProgress);
+    await this.model.load(baseUrl, catalogue, systems, onProgress);
     this.addGroundShadow();
     this.placeCamera(this.homeView());
     this.dirty = true;
@@ -135,8 +143,16 @@ export class Viewer {
     this.dirty = true;
   }
 
-  setSystemVisible(system: SystemId, visible: boolean): void {
-    this.model.setSystemVisible(system, visible);
+  /**
+   * Show or hide a system. Showing may first have to download its models;
+   * the promise settles when the system is on screen, or rejects if the
+   * download failed. Hiding is immediate.
+   */
+  async setSystemVisible(system: SystemId, visible: boolean): Promise<void> {
+    this.wanted.set(system, visible);
+    if (visible) await this.model.ensureSystem(system);
+    // The user may have switched it off again while it was loading.
+    this.model.setSystemVisible(system, this.wanted.get(system) ?? visible);
     this.dirty = true;
   }
 
@@ -165,7 +181,9 @@ export class Viewer {
     const target = new Vector3(...part.center);
     const direction = this.camera.position.clone().sub(this.controls.target).normalize();
     // Leave context around small parts instead of filling the screen with them.
-    const distance = this.fitDistance(Math.max(part.radius, 0.05) * 4.4);
+    const extent = Math.max(part.radius, 0.05) * 4.4;
+    // On a narrow (portrait) screen the width is the tighter fit.
+    const distance = Math.max(this.fitDistance(extent), this.fitDistance(extent * 0.8, true));
     this.flyTo(target.clone().addScaledVector(direction, distance), target);
   }
 

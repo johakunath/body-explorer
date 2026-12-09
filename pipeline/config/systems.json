@@ -1,17 +1,172 @@
 {
   "optimize": {
-    "skeleton": { "ratio": 0.28, "error": 0.002 },
-    "organs": { "ratio": 0.4, "error": 0.002 },
-    "heart": { "ratio": 0.6, "error": 0.002 }
+    "skeleton": {
+      "ratio": 0.28,
+      "error": 0.002
+    },
+    "organs": {
+      "ratio": 0.4,
+      "error": 0.002
+    },
+    "heart": {
+      "ratio": 0.6,
+      "error": 0.002
+    },
+    "vessels": {
+      "ratio": 0.45,
+      "error": 0.001
+    },
+    "muscles": {
+      "ratio": 0.16,
+      "error": 0.003
+    },
+    "nerves": {
+      "ratio": 0.4,
+      "error": 0.002
+    },
+    "lymph": {
+      "ratio": 0.4,
+      "error": 0.002
+    },
+    "joints": {
+      "ratio": 0.25,
+      "error": 0.003
+    },
+    "skin": {
+      "ratio": 0.7,
+      "error": 0.002
+    }
   },
   "rules": [
-    { "file": "skeleton", "system": "skeleton" },
-    { "file": "heart", "system": "cardiovascular" },
-    { "chain": "Respiratory system.g", "system": "respiratory" },
-    { "chain": "Digestive system.g", "system": "digestive" },
-    { "chain": "Urinary system.g", "system": "urinary" },
-    { "chain": "Genital systems.g", "system": "reproductive" },
-    { "chain": "Endocrine glands.g", "system": "endocrine" },
-    { "chain": "Lymphoid organs.g", "system": "immune" }
+    {
+      "file": "skeleton",
+      "system": "skeleton"
+    },
+    {
+      "file": "heart",
+      "system": "cardiovascular"
+    },
+    {
+      "file": "vessels",
+      "system": "cardiovascular"
+    },
+    {
+      "file": "muscles",
+      "system": "muscles"
+    },
+    {
+      "file": "nerves",
+      "system": "nervous"
+    },
+    {
+      "file": "lymph",
+      "system": "immune"
+    },
+    {
+      "file": "joints",
+      "system": "joints"
+    },
+    {
+      "file": "skin",
+      "system": "skin"
+    },
+    {
+      "chain": "Respiratory system.g",
+      "system": "respiratory"
+    },
+    {
+      "chain": "Digestive system.g",
+      "system": "digestive"
+    },
+    {
+      "chain": "Urinary system.g",
+      "system": "urinary"
+    },
+    {
+      "chain": "Genital systems.g",
+      "system": "reproductive"
+    },
+    {
+      "chain": "Endocrine glands.g",
+      "system": "endocrine"
+    },
+    {
+      "chain": "Lymphoid organs.g",
+      "system": "immune"
+    }
+  ],
+  "shell": [
+    "skin"
+  ],
+  "rename": {
+    "White matter of spinal cord": "Spinal cord",
+    "Jejunum": "Jejunum and ileum"
+  },
+  "merge": [
+    {
+      "file": "skin",
+      "as": "Skin",
+      "side": false
+    },
+    {
+      "file": "nerves",
+      "chain": "Frontal lobe.g",
+      "as": "Frontal lobe"
+    },
+    {
+      "file": "nerves",
+      "chain": "Parietal lobe.g",
+      "as": "Parietal lobe"
+    },
+    {
+      "file": "nerves",
+      "chain": "Temporal lobe.g",
+      "as": "Temporal lobe"
+    },
+    {
+      "file": "nerves",
+      "chain": "Occipital lobe.g",
+      "as": "Occipital lobe"
+    },
+    {
+      "file": "nerves",
+      "chain": "Limbic lobe.g",
+      "not": "^Hippocampus$",
+      "as": "Limbic lobe"
+    },
+    {
+      "file": "nerves",
+      "chain": "Insula.g",
+      "as": "Insula"
+    },
+    {
+      "file": "nerves",
+      "chain": "Interlobar sulci.g",
+      "as": "Interlobar sulci"
+    },
+    {
+      "file": "nerves",
+      "chain": "Cerebellum.g",
+      "as": "Cerebellum",
+      "side": false
+    },
+    {
+      "file": "nerves",
+      "name": "^(Medulla oblongata|Olive|Pyramid of medulla oblongata)$",
+      "as": "Medulla oblongata",
+      "side": false
+    },
+    {
+      "file": "nerves",
+      "name": "^Pons$",
+      "as": "Pons",
+      "side": false
+    },
+    {
+      "file": "nerves",
+      "name": "^(Midbrain|Base of peduncle|Inferior colliculus|Superior colliculus)$",
+      "as": "Midbrain",
+      "side": false
+    }
   ]
 }

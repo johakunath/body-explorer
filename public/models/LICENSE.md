@@ -13,29 +13,42 @@ atlas and are licensed under the
   (source commit `44ccea2c004249e4c62f160c5d2eb88eb31d5f88`)
 
 Z-Anatomy states that the following works were "used as reference/included and
-adapted" in its atlas:
+adapted" in its atlas. What this folder contains of them:
 
-- "Brainder" and "White matter" from the University of Washington
-- "Cranial Nerves and Foramina" by University of Dundee, CAHID – CC BY 4.0
+- "Brain for Blender" (Brainder) by Anderson M. Winkler – CC BY-SA 3.0
+  – https://brainder.org/research/brain-for-blender/
+  **Included:** the cerebral cortex in `nerves.glb`, merged to lobes.
+- "Cranial Nerves and Foramina" by University of Dundee, Centre for Anatomy and
+  Human Identification (CAHID) – CC BY 4.0
+  **Included:** the cranial nerves in `nerves.glb`.
+- "White matter" from the University of Washington – licence not stated
+  **Not included:** the white matter of the cerebrum and the lateral ventricles are left out.
 - "Anatomy of the Inner Ear" by University of Dundee School of Medicine – CC BY-NC-SA 4.0
+  **Not included:** cochlea, vestibule, semicircular canals and the other
+  inner ear structures are left out.
 - "Kidney" by Lissie Cowley – CC BY-NC 4.0
+  The kidneys in `organs.glb` are irregular, asymmetric triangle meshes of the
+  same kind as the other BodyParts3D organ scans, which indicates they come
+  from BodyParts3D; this has not been confirmed against the original data.
 
-None of the brain, cranial nerve or inner ear structures are part of the files
-in this folder. The kidneys in `organs.glb` are irregular, asymmetric
-triangle meshes of the same kind as the other BodyParts3D organ scans, which
-indicates they come from BodyParts3D; this has not been confirmed against the
-original data. Body Explorer is a non-commercial project.
+Body Explorer is a non-commercial project.
 
 ## Changes made
 
 The models were exported from Z-Anatomy's Blender file by the scripts in
 [`pipeline/`](../../pipeline) of this repository:
 
-- selected the skeleton, the organs of the trunk, the heart and the great vessels;
+- selected the skeleton, joints and ligaments, muscles, heart and blood vessels,
+  brain, nerves and sense organs, the organs of the trunk, lymph nodes and the
+  body surface;
 - applied modifiers and converted curves to meshes;
+- merged the gyri of the brain into lobes, the parts of the cerebellum,
+  brainstem and small intestine into one part each, and the regions of the
+  body surface into one skin;
 - replaced the materials with a new colour palette stored in vertex colours;
 - simplified the meshes and compressed them (meshopt);
 - recorded names, Latin terms, body side and body system for each part in `parts.json`.
 
 Latin terms are taken from the Terminologia Anatomica (2nd edition) list
-distributed with Z-Anatomy.
+distributed with Z-Anatomy. The German names were compiled by hand for this project
+(see [`content/names/curated.json`](../../content/names/curated.json)).

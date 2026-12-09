@@ -16,9 +16,11 @@ export function sideOf(sourceName) {
 export function displayName(sourceName) {
   let name = sourceName.replace(SIDE, '').trim();
   name = name.replace(/'+$/, '');
-  const bracketed = /^[([](.+)[)\]]$/.exec(name);
+  // Editorial marks of the source: "(//Posterior '')" alternatives and "*" for non-TA terms.
+  name = name.replace(/\s*\(\/\/[^)]*\)/g, '').replace(/\*/g, '');
+  const bracketed = /^[([]([^()]+)[)\]]$/.exec(name);
   if (bracketed) name = bracketed[1];
-  return name.trim();
+  return name.replace(/\s+/g, ' ').trim();
 }
 
 /** URL- and filename-safe id: "Atlas (C1)" -> "atlas-c1"; "Femur.l" -> "femur-l" */
@@ -43,17 +45,31 @@ export function hexToLinear(hex) {
   });
 }
 
-/** Resolve a part's colour for one material slot from the palette config. */
-export function colorFor(palette, partName, materialName) {
+/**
+ * Resolve a part's colour for one material slot from the palette config:
+ * part rules first, then the colours of its model file, then the shared
+ * material colours.
+ *
+ * @param {any} palette  pipeline/config/palette.json
+ * @param {string} partName
+ * @param {string | null} materialName
+ * @param {string | null} [fileId]
+ * @returns {string} hex colour
+ */
+export function colorFor(palette, partName, materialName, fileId = null) {
   for (const rule of palette.parts) {
     if (!new RegExp(rule.part, 'i').test(partName)) continue;
     if (rule.material && rule.material !== materialName) continue;
+    if (rule.file && rule.file !== fileId) continue;
     return rule.color;
   }
-  if (materialName) {
-    if (palette.materials[materialName]) return palette.materials[materialName];
-    const family = materialName.replace(/-[^-]*$/, '-*');
-    if (palette.materials[family]) return palette.materials[family];
+  const family = materialName ? materialName.replace(/-[^-]*$/, '-*') : null;
+  const fileColors = (fileId && palette.files?.[fileId]) || null;
+  for (const colors of [fileColors, palette.materials]) {
+    if (!colors) continue;
+    if (materialName && colors[materialName]) return colors[materialName];
+    if (family && colors[family]) return colors[family];
+    if (colors['*']) return colors['*'];
   }
   return palette.fallback;
 }

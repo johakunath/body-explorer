@@ -47,22 +47,46 @@ def parent_chain(obj):
 
 
 def pick(source):
+    """Objects of one config source: a top collection narrowed by type, name and place in the hierarchy."""
     coll = bpy.data.collections[source["collection"]]
     include = re.compile(source["include"], re.I) if source.get("include") else None
     exclude = re.compile(source["exclude"], re.I) if source.get("exclude") else None
+    chain_exclude = re.compile(source["chainExclude"], re.I) if source.get("chainExclude") else None
+    within = set(bpy.data.collections[source["within"]].all_objects) if source.get("within") else None
     picked = []
     for obj in coll.all_objects:
         if obj.type not in source["types"]:
             continue
         if LABEL.search(obj.name) or JUNK.search(obj.name):
             continue
-        base = re.sub(r"\.[lr]$", "", obj.name)
+        if within is not None and obj not in within:
+            continue
+        base = re.sub(r"\.[lr]$", "", obj.name).strip()
         if include and not include.search(base):
             continue
         if exclude and exclude.search(base):
             continue
+        if chain_exclude and any(chain_exclude.search(name) for name in parent_chain(obj)):
+            continue
         picked.append(obj)
     return picked
+
+
+def pick_file(file_cfg):
+    """All objects of one output file, minus those that already belong to the files it lists in "excludeFiles"."""
+    taken = set()
+    for other_id in file_cfg.get("excludeFiles", []):
+        other = next(f for f in cfg["files"] if f["id"] == other_id)
+        for source in other["sources"]:
+            taken.update(obj.name for obj in pick(source))
+    objs = []
+    seen = set(taken)
+    for source in file_cfg["sources"]:
+        for obj in pick(source):
+            if obj.name not in seen:
+                seen.add(obj.name)
+                objs.append(obj)
+    return objs
 
 
 def reveal(layer_coll):
@@ -71,20 +95,24 @@ def reveal(layer_coll):
     layer_coll.collection.hide_viewport = False
 
 
-def prepare(obj):
+def prepare(obj, file_cfg):
     """Make the object evaluable and cap its generated detail."""
     obj.hide_viewport = False
     try:
         obj.hide_set(False)
     except RuntimeError:
         pass
+    curve = {**cfg["curve"], **file_cfg.get("curve", {})}
+    skip = set(file_cfg.get("skipModifiers", []))
     if obj.type == "CURVE":
-        obj.data.bevel_resolution = min(obj.data.bevel_resolution, cfg["curve"]["bevelResolution"])
-        obj.data.resolution_u = min(obj.data.resolution_u, cfg["curve"]["resolutionU"])
+        obj.data.bevel_resolution = min(obj.data.bevel_resolution, curve["bevelResolution"])
+        obj.data.resolution_u = min(obj.data.resolution_u, curve["resolutionU"])
     elif obj.type == "MESH":
         base = sum(len(p.vertices) - 2 for p in obj.data.polygons)
         for mod in obj.modifiers:
-            if mod.type == "SUBSURF":
+            if mod.type in skip:
+                mod.show_viewport = False
+            elif mod.type == "SUBSURF":
                 levels = mod.levels
                 while levels > 0 and base * (4 ** levels) > cfg["subsurfTriCap"]:
                     levels -= 1
@@ -99,16 +127,10 @@ for file_cfg in cfg["files"]:
         if any(lc.name == s["collection"] for s in file_cfg["sources"]):
             reveal(lc)
 
-    objs = []
-    seen = set()
-    for source in file_cfg["sources"]:
-        for obj in pick(source):
-            if obj.name not in seen:
-                seen.add(obj.name)
-                objs.append(obj)
+    objs = pick_file(file_cfg)
 
     for obj in objs:
-        prepare(obj)
+        prepare(obj, file_cfg)
     view_layer.update()
     depsgraph = bpy.context.evaluated_depsgraph_get()
     depsgraph.update()

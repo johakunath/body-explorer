@@ -6,10 +6,12 @@
   interface Props {
     systems: SystemInfo[];
     visible: Record<string, boolean>;
+    /** Systems whose models are being downloaded right now. */
+    busy: Record<string, boolean>;
     ontoggle: (id: SystemId) => void;
   }
 
-  let { systems, visible, ontoggle }: Props = $props();
+  let { systems, visible, busy, ontoggle }: Props = $props();
 </script>
 
 <nav class="rail" aria-label={t('systems')}>
@@ -18,6 +20,8 @@
     <button
       class="chip"
       class:on={visible[system.id]}
+      class:busy={busy[system.id]}
+      aria-busy={busy[system.id] || undefined}
       aria-pressed={visible[system.id]}
       title={system.label[i18n.locale]}
       onclick={() => ontoggle(system.id)}
@@ -32,17 +36,19 @@
   .rail {
     position: absolute;
     left: max(12px, env(safe-area-inset-left));
-    top: max(12px, env(safe-area-inset-top));
+    /* Below the search field. */
+    top: calc(max(12px, env(safe-area-inset-top)) + 54px);
     display: flex;
     /* On short screens the chips wrap into a second column instead of scrolling. */
     flex-flow: column wrap;
     align-items: flex-start;
-    gap: 6px;
-    max-height: calc(100% - 24px - env(safe-area-inset-top));
+    gap: 4px 6px;
+    max-height: calc(100% - 78px - env(safe-area-inset-top));
   }
 
   .chip {
     display: inline-flex;
+    flex: none;
     align-items: center;
     gap: 10px;
     height: 44px;
@@ -74,6 +80,17 @@
     opacity: 1;
   }
 
+  /* A system that is still downloading breathes until it appears. */
+  .chip.busy {
+    animation: breathe 1.1s ease-in-out infinite;
+  }
+
+  @keyframes breathe {
+    50% {
+      opacity: 0.45;
+    }
+  }
+
   @media (hover: hover) {
     .chip:not(.on):hover {
       background: var(--fill-hover);
@@ -81,20 +98,36 @@
     }
   }
 
-  /* Phones: icons only, so the body keeps the width. */
+  /* Phones: one row of chips that scrolls sideways, so the body keeps the screen. */
   @media (max-width: 700px) {
-    .chip {
-      width: 44px;
-      padding: 0;
-      justify-content: center;
+    .rail {
+      left: 0;
+      right: 0;
+      flex-flow: row nowrap;
+      gap: 6px;
+      padding: 0 max(12px, env(safe-area-inset-right)) 14px max(12px, env(safe-area-inset-left));
+      overflow-x: auto;
+      scrollbar-width: none;
+      overscroll-behavior-x: contain;
     }
 
-    .label {
-      position: absolute;
-      width: 1px;
-      height: 1px;
-      overflow: hidden;
-      clip-path: inset(50%);
+    .rail::-webkit-scrollbar {
+      display: none;
+    }
+
+    .chip {
+      height: 40px;
+      padding: 0 14px 0 10px;
+      font-size: 14px;
+      background: var(--surface-muted);
+    }
+
+    /* Blur inside a scrolling row leaves a visible box behind the chips; use solid fills here. */
+    .chip.on {
+      background: var(--surface-solid);
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
+      -webkit-backdrop-filter: none;
+      backdrop-filter: none;
     }
   }
 </style>

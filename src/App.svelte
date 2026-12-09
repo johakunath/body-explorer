@@ -7,6 +7,7 @@
   import { i18n, setLocale, t } from './lib/i18n.svelte';
   import AboutSheet from './lib/ui/AboutSheet.svelte';
   import PartCard from './lib/ui/PartCard.svelte';
+  import SearchBox from './lib/ui/SearchBox.svelte';
   import SystemRail from './lib/ui/SystemRail.svelte';
   import { Viewer } from './lib/viewer/Viewer';
 
@@ -19,11 +20,14 @@
   let progress = $state(0);
   let parts = $state.raw(new Map<string, Part>());
   let visible = $state<Record<string, boolean>>({});
+  let busy = $state<Record<string, boolean>>({});
   let selectedId = $state<string | null>(null);
   let aboutOpen = $state(false);
+  let notice = $state<string | null>(null);
+  let noticeTimer = 0;
 
   const selected = $derived(selectedId ? (parts.get(selectedId) ?? null) : null);
-  // Only offer systems that actually have parts in the loaded models.
+  // Only offer systems that actually have parts in the catalogue.
   const systems = $derived(SYSTEMS.filter((s) => s.id in visible));
 
   async function start() {
@@ -32,9 +36,12 @@
     progress = 0;
     try {
       const catalogue = await loadCatalogue(MODELS_URL);
-      await viewer.load(MODELS_URL, catalogue, (fraction) => (progress = fraction));
+      const present = new Set(catalogue.parts.map((p) => p.system));
+      const shown = SYSTEMS.filter((s) => s.initiallyVisible && present.has(s.id)).map((s) => s.id);
+      await viewer.load(MODELS_URL, catalogue, shown, (fraction) => (progress = fraction));
       parts = new Map(catalogue.parts.map((p) => [p.id, p]));
-      visible = Object.fromEntries(catalogue.parts.map((p) => [p.system, true]));
+      visible = Object.fromEntries([...present].map((id) => [id, shown.includes(id)]));
+      busy = {};
       status = 'ready';
     } catch (error) {
       console.error(error);
@@ -47,10 +54,55 @@
     viewer?.select(id);
   }
 
-  function toggleSystem(id: SystemId) {
-    visible[id] = !visible[id];
-    viewer?.setSystemVisible(id, visible[id]);
-    if (selected?.system === id && !visible[id]) select(null);
+  function say(message: string) {
+    notice = message;
+    clearTimeout(noticeTimer);
+    noticeTimer = window.setTimeout(() => (notice = null), 5000);
+  }
+
+  /** Show or hide a system. Showing may have to download it first. */
+  async function setSystem(id: SystemId, on: boolean) {
+    if (!viewer) return;
+    visible[id] = on;
+    if (!on) {
+      void viewer.setSystemVisible(id, false);
+      if (selected?.system === id) select(null);
+      return;
+    }
+    busy[id] = true;
+    try {
+      await viewer.setSystemVisible(id, true);
+    } catch (error) {
+      console.error(error);
+      visible[id] = false;
+      say(t('systemLoadError'));
+    } finally {
+      busy[id] = false;
+    }
+  }
+
+  let revealRun = 0;
+
+  /** Bring a part on screen: switch its system on if needed, select it and fly to it. */
+  async function reveal(id: string) {
+    const part = parts.get(id);
+    if (!part || !viewer) return;
+    const run = ++revealRun;
+    if (!visible[part.system]) {
+      await setSystem(part.system, true);
+    } else {
+      // The system may have been switched on a moment ago and still be downloading.
+      // Wait for it, so the part exists when it is highlighted.
+      try {
+        await viewer.setSystemVisible(part.system, true);
+      } catch {
+        return; // setSystem reports the failed download.
+      }
+    }
+    // Skip if the system went off again, or a later choice overtook this one.
+    if (run !== revealRun || !visible[part.system]) return;
+    select(id);
+    viewer.focus(id);
   }
 
   onMount(() => {
@@ -63,7 +115,7 @@
     void start();
 
     // Lets the screenshot script and browser tests drive the scene.
-    (window as unknown as { bodyExplorer: unknown }).bodyExplorer = { viewer, select };
+    (window as unknown as { bodyExplorer: unknown }).bodyExplorer = { viewer, select, reveal, setSystem };
 
     return () => {
       darkQuery.removeEventListener('change', onScheme);
@@ -75,7 +127,8 @@
 <canvas bind:this={canvas} aria-label="3D"></canvas>
 
 {#if status === 'ready'}
-  <SystemRail {systems} {visible} ontoggle={toggleSystem} />
+  <SearchBox {parts} onselect={reveal} />
+  <SystemRail {systems} {visible} {busy} ontoggle={(id) => setSystem(id, !visible[id])} />
 
   {#if selected}
     {#key selected.id}
@@ -111,6 +164,10 @@
   </div>
 {/if}
 
+{#if notice}
+  <p class="notice surface" role="alert">{notice}</p>
+{/if}
+
 {#if aboutOpen}
   <AboutSheet onclose={() => (aboutOpen = false)} />
 {/if}
@@ -133,6 +190,19 @@
     display: flex;
     padding: 2px;
     border-radius: 24px;
+  }
+
+  .notice {
+    position: absolute;
+    left: 50%;
+    bottom: max(16px, env(safe-area-inset-bottom));
+    transform: translateX(-50%);
+    max-width: calc(100% - 140px);
+    margin: 0;
+    padding: 10px 18px;
+    border-radius: 20px;
+    font-size: 14px;
+    text-align: center;
   }
 
   .language {
