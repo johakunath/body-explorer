@@ -1,4 +1,5 @@
 <script lang="ts">
+  import IconChevronRight from '@tabler/icons-svelte/icons/chevron-right';
   import type { SystemId } from '../data/catalogue';
   import type { SystemInfo } from '../data/systems';
   import { i18n, t } from '../i18n.svelte';
@@ -8,27 +9,41 @@
     visible: Record<string, boolean>;
     /** Systems whose models are being downloaded right now. */
     busy: Record<string, boolean>;
+    /** Systems whose parts can be listed one by one. */
+    listable: Record<string, boolean>;
     ontoggle: (id: SystemId) => void;
+    onlist: (id: SystemId) => void;
   }
 
-  let { systems, visible, busy, ontoggle }: Props = $props();
+  let { systems, visible, busy, listable, ontoggle, onlist }: Props = $props();
 </script>
 
 <nav class="rail" aria-label={t('systems')}>
   {#each systems as system (system.id)}
     {@const Icon = system.icon}
-    <button
-      class="chip"
-      class:on={visible[system.id]}
-      class:busy={busy[system.id]}
-      aria-busy={busy[system.id] || undefined}
-      aria-pressed={visible[system.id]}
-      title={system.label[i18n.locale]}
-      onclick={() => ontoggle(system.id)}
-    >
-      <Icon size={22} stroke={1.6} />
-      <span class="label">{system.label[i18n.locale]}</span>
-    </button>
+    <div class="chip" class:on={visible[system.id]} class:busy={busy[system.id]}>
+      <button
+        class="toggle"
+        class:alone={!listable[system.id]}
+        aria-busy={busy[system.id] || undefined}
+        aria-pressed={visible[system.id]}
+        title={system.label[i18n.locale]}
+        onclick={() => ontoggle(system.id)}
+      >
+        <Icon size={22} stroke={1.6} />
+        <span class="label">{system.label[i18n.locale]}</span>
+      </button>
+      {#if listable[system.id]}
+        <button
+          class="more"
+          aria-label="{system.label[i18n.locale]}: {t('showParts')}"
+          title={t('showParts')}
+          onclick={() => onlist(system.id)}
+        >
+          <IconChevronRight size={18} stroke={1.8} />
+        </button>
+      {/if}
+    </div>
   {/each}
 </nav>
 
@@ -49,16 +64,35 @@
   .chip {
     display: inline-flex;
     flex: none;
-    align-items: center;
-    gap: 10px;
     height: 44px;
-    padding: 0 16px 0 12px;
     border-radius: 22px;
     border: 1px solid transparent;
     color: var(--text-2);
     font-size: 15px;
     white-space: nowrap;
     transition: background-color 0.18s, color 0.18s, border-color 0.18s, box-shadow 0.18s;
+  }
+
+  .toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 0 6px 0 12px;
+    border-radius: 22px 8px 8px 22px;
+  }
+
+  .toggle.alone {
+    padding-right: 16px;
+    border-radius: 22px;
+  }
+
+  /* Opens the list of the system's parts. */
+  .more {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 38px;
+    border-radius: 8px 22px 22px 8px;
   }
 
   .chip :global(svg) {
@@ -93,9 +127,18 @@
 
   @media (hover: hover) {
     .chip:not(.on):hover {
-      background: var(--fill-hover);
       color: var(--text);
     }
+
+    .toggle:hover,
+    .more:hover {
+      background: var(--fill-hover);
+    }
+  }
+
+  .toggle:active,
+  .more:active {
+    background: var(--fill-hover);
   }
 
   /* Phones: one row of chips that scrolls sideways, so the body keeps the screen. */
@@ -117,9 +160,20 @@
 
     .chip {
       height: 40px;
-      padding: 0 14px 0 10px;
       font-size: 14px;
       background: var(--surface-muted);
+    }
+
+    .toggle {
+      padding-left: 10px;
+    }
+
+    .toggle.alone {
+      padding-right: 14px;
+    }
+
+    .more {
+      width: 34px;
     }
 
     /* Blur inside a scrolling row leaves a visible box behind the chips; use solid fills here. */
