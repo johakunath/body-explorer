@@ -1,0 +1,48 @@
+{
+  "name": "body-explorer",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Interactive 3D atlas of the human body for families. Runs in the browser, installable, works offline.",
+  "license": "MIT",
+  "homepage": "https://johakunath.github.io/body-explorer/",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/johakunath/body-explorer.git"
+  },
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "check": "svelte-check --tsconfig ./tsconfig.json",
+    "test": "vitest run",
+    "models:fetch": "node pipeline/fetch-source.mjs",
+    "models:export": "node pipeline/run-blender.mjs",
+    "models:optimize": "node pipeline/optimize.mjs",
+    "models": "npm run models:fetch && npm run models:export && npm run models:optimize",
+    "screenshot": "node scripts/screenshot.mjs",
+    "test:e2e": "playwright test"
+  },
+  "dependencies": {
+    "three": "^0.187.0"
+  },
+  "devDependencies": {
+    "@gltf-transform/core": "^4.5.1",
+    "@gltf-transform/extensions": "^4.5.1",
+    "@gltf-transform/functions": "^4.5.1",
+    "@playwright/test": "^1.65.2",
+    "@sveltejs/vite-plugin-svelte": "^7.3.3",
+    "@tabler/icons-svelte": "^3.56.0",
+    "@tsconfig/svelte": "^5.0.9",
+    "@types/three": "^0.187.0",
+    "meshoptimizer": "^1.3.0",
+    "sharp": "^0.35.6",
+    "svelte": "^5.60.2",
+    "svelte-check": "^4.7.9",
+    "typescript": "~5.9.3",
+    "vite": "^8.4.2",
+    "vite-plugin-pwa": "^2.0.0",
+    "vitest": "^5.1.2",
+    "yauzl": "^3.4.0"
+  }
+}
