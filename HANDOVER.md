@@ -4,7 +4,7 @@ Short status notes, newest phase first. Updated at the end of every phase.
 
 ## Phase 1 – Foundation (2026-12-09)
 
-**State:** done, on branch `phase-1-foundation`.
+**State:** done and merged ([pull request 1](https://github.com/johakunath/body-explorer/pull/1)); live on GitHub Pages.
 
 ### What exists
 
@@ -24,8 +24,7 @@ Short status notes, newest phase first. Updated at the end of every phase.
 
 ### Test on the tablet
 
-Once the pull request is merged the app is at
-https://johakunath.github.io/body-explorer/
+The app is at https://johakunath.github.io/body-explorer/
 
 1. Open the link in Chrome on the Galaxy Tab S9. The body should appear within
    a few seconds.
