@@ -134,6 +134,26 @@ test.describe('without a service worker', () => {
     expect(await batches(page)).toBe(INITIAL_BATCHES);
   });
 
+  test('a search result chosen while its system is still downloading is highlighted', async ({ page }) => {
+    await page.route('**/models/muscles.glb', async (route) => {
+      await new Promise((resolve) => setTimeout(resolve, 2000));
+      await route.continue();
+    });
+    const muscles = page.getByRole('button', { name: 'Muskeln' });
+    await muscles.click();
+    await expect(muscles).toHaveAttribute('aria-busy', 'true');
+
+    await page.getByRole('combobox', { name: 'Suchen' }).fill('schneidermuskel');
+    await page.getByRole('option').first().click();
+
+    await expect(page.getByRole('complementary').getByRole('heading')).toHaveText('Schneidermuskel', { timeout: 30_000 });
+    const highlights = await page.evaluate(() => {
+      const { viewer } = (window as unknown as { bodyExplorer: { viewer: { highlight: unknown[] } } }).bodyExplorer;
+      return viewer.highlight.length;
+    });
+    expect(highlights).toBe(2);
+  });
+
   test('a system that fails to download switches back off and can be tried again', async ({ page }) => {
     let failed = false;
     await page.route('**/models/joints.glb', (route) => {

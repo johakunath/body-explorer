@@ -81,12 +81,26 @@
     }
   }
 
+  let revealRun = 0;
+
   /** Bring a part on screen: switch its system on if needed, select it and fly to it. */
   async function reveal(id: string) {
     const part = parts.get(id);
     if (!part || !viewer) return;
-    if (!visible[part.system]) await setSystem(part.system, true);
-    if (!visible[part.system]) return;
+    const run = ++revealRun;
+    if (!visible[part.system]) {
+      await setSystem(part.system, true);
+    } else {
+      // The system may have been switched on a moment ago and still be downloading.
+      // Wait for it, so the part exists when it is highlighted.
+      try {
+        await viewer.setSystemVisible(part.system, true);
+      } catch {
+        return; // setSystem reports the failed download.
+      }
+    }
+    // Skip if the system went off again, or a later choice overtook this one.
+    if (run !== revealRun || !visible[part.system]) return;
     select(id);
     viewer.focus(id);
   }

@@ -28,7 +28,7 @@ Short status notes, newest phase first. Updated at the end of every phase.
   organs, the well-known muscles, vessels, nerves, ligaments and lymph nodes).
   The other parts show their Latin term in German. Wikidata was tried as a
   source and dropped: too many wrong labels (e.g. hip bone as "Dammbein").
-- Checks: type check, 21 unit tests, 11 browser tests (search, loading on
+- Checks: type check, 21 unit tests, 12 browser tests (search, loading on
   demand, failed download, offline).
 
 ### Content to review
