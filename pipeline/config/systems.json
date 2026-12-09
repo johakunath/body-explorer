@@ -1,0 +1,17 @@
+{
+  "optimize": {
+    "skeleton": { "ratio": 0.28, "error": 0.002 },
+    "organs": { "ratio": 0.4, "error": 0.002 },
+    "heart": { "ratio": 0.6, "error": 0.002 }
+  },
+  "rules": [
+    { "file": "skeleton", "system": "skeleton" },
+    { "file": "heart", "system": "cardiovascular" },
+    { "chain": "Respiratory system.g", "system": "respiratory" },
+    { "chain": "Digestive system.g", "system": "digestive" },
+    { "chain": "Urinary system.g", "system": "urinary" },
+    { "chain": "Genital systems.g", "system": "reproductive" },
+    { "chain": "Endocrine glands.g", "system": "endocrine" },
+    { "chain": "Lymphoid organs.g", "system": "immune" }
+  ]
+}

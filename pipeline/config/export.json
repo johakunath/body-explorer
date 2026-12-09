@@ -1,0 +1,70 @@
+{
+  "source": {
+    "repo": "Z-Anatomy/Models-of-human-anatomy",
+    "commit": "44ccea2c004249e4c62f160c5d2eb88eb31d5f88",
+    "files": {
+      "Z-Anatomy.zip": "e029688545627bd0214b269e1063143abb580aad72b2c2445d6d8a9a0d9da736",
+      "TA2.csv": "0f9092a328b27dcd15d696d9f9a4087deb229a1aad21b75876657622de835974"
+    },
+    "blend": "Z-Anatomy/Startup.blend"
+  },
+  "labelSuffix": "\\.(j|i|t|s|g|st|[oe]\\d*[lr])$",
+  "junkName": "^[?]|^BezierCircle|^HOW TO",
+  "curve": {
+    "bevelResolution": 2,
+    "resolutionU": 6
+  },
+  "subsurfTriCap": 12000,
+  "files": [
+    {
+      "id": "skeleton",
+      "sources": [
+        {
+          "collection": "1: Skeletal system",
+          "types": [
+            "MESH"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "organs",
+      "sources": [
+        {
+          "collection": "8: Visceral systems",
+          "types": [
+            "MESH",
+            "CURVE"
+          ],
+          "exclude": "segment of liver|^Pleura$|omentum|^Mesocolon$|^Meso-appendix$|taenia$|^Mucosa of stomach$|pancreatic duct$"
+        },
+        {
+          "collection": "6: Lymphoid organs",
+          "types": [
+            "MESH"
+          ],
+          "include": "^Spleen$|lobe of thymus$|^Palatine tonsil"
+        }
+      ]
+    },
+    {
+      "id": "heart",
+      "sources": [
+        {
+          "collection": "5: Cardiovascular system",
+          "types": [
+            "MESH"
+          ],
+          "include": "^(Left|Right) (atrium|ventricle)$|^Pulmonary trunk$"
+        },
+        {
+          "collection": "5: Cardiovascular system",
+          "types": [
+            "CURVE"
+          ],
+          "include": "aorta$|^Aortic arch$|vena cava|pulmonary (artery|vein)$|brachiocephalic (trunk|vein)$|common carotid artery$|subclavian (artery|vein)$|^Internal jugular vein$|^Common iliac (artery|vein)$|^(Left|Right) coronary artery$|^Coronary sinus$"
+        }
+      ]
+    }
+  ]
+}

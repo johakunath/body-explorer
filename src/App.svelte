@@ -1,0 +1,183 @@
+<script lang="ts">
+  import { onMount } from 'svelte';
+  import IconFocusCentered from '@tabler/icons-svelte/icons/focus-centered';
+  import IconInfoCircle from '@tabler/icons-svelte/icons/info-circle';
+  import { loadCatalogue, type Part, type SystemId } from './lib/data/catalogue';
+  import { SYSTEMS } from './lib/data/systems';
+  import { i18n, setLocale, t } from './lib/i18n.svelte';
+  import AboutSheet from './lib/ui/AboutSheet.svelte';
+  import PartCard from './lib/ui/PartCard.svelte';
+  import SystemRail from './lib/ui/SystemRail.svelte';
+  import { Viewer } from './lib/viewer/Viewer';
+
+  const MODELS_URL = `${import.meta.env.BASE_URL}models/`;
+
+  let canvas: HTMLCanvasElement;
+  let viewer: Viewer | undefined;
+
+  let status = $state<'loading' | 'ready' | 'error'>('loading');
+  let progress = $state(0);
+  let parts = $state.raw(new Map<string, Part>());
+  let visible = $state<Record<string, boolean>>({});
+  let selectedId = $state<string | null>(null);
+  let aboutOpen = $state(false);
+
+  const selected = $derived(selectedId ? (parts.get(selectedId) ?? null) : null);
+  // Only offer systems that actually have parts in the loaded models.
+  const systems = $derived(SYSTEMS.filter((s) => s.id in visible));
+
+  async function start() {
+    if (!viewer) return;
+    status = 'loading';
+    progress = 0;
+    try {
+      const catalogue = await loadCatalogue(MODELS_URL);
+      await viewer.load(MODELS_URL, catalogue, (fraction) => (progress = fraction));
+      parts = new Map(catalogue.parts.map((p) => [p.id, p]));
+      visible = Object.fromEntries(catalogue.parts.map((p) => [p.system, true]));
+      status = 'ready';
+    } catch (error) {
+      console.error(error);
+      status = 'error';
+    }
+  }
+
+  function select(id: string | null) {
+    selectedId = id;
+    viewer?.select(id);
+  }
+
+  function toggleSystem(id: SystemId) {
+    visible[id] = !visible[id];
+    viewer?.setSystemVisible(id, visible[id]);
+    if (selected?.system === id && !visible[id]) select(null);
+  }
+
+  onMount(() => {
+    document.documentElement.lang = i18n.locale;
+    const darkQuery = window.matchMedia('(prefers-color-scheme: dark)');
+    viewer = new Viewer(canvas, darkQuery.matches);
+    viewer.onPick = select;
+    const onScheme = (event: MediaQueryListEvent) => viewer?.setDark(event.matches);
+    darkQuery.addEventListener('change', onScheme);
+    void start();
+
+    // Lets the screenshot script and browser tests drive the scene.
+    (window as unknown as { bodyExplorer: unknown }).bodyExplorer = { viewer, select };
+
+    return () => {
+      darkQuery.removeEventListener('change', onScheme);
+      viewer?.dispose();
+    };
+  });
+</script>
+
+<canvas bind:this={canvas} aria-label="3D"></canvas>
+
+{#if status === 'ready'}
+  <SystemRail {systems} {visible} ontoggle={toggleSystem} />
+
+  {#if selected}
+    {#key selected.id}
+      <PartCard part={selected} onfocus={() => viewer?.focus(selected.id)} onclose={() => select(null)} />
+    {/key}
+  {/if}
+
+  <div class="controls surface">
+    <button class="icon-button" aria-label={t('resetView')} title={t('resetView')} onclick={() => viewer?.resetView()}>
+      <IconFocusCentered size={22} stroke={1.6} />
+    </button>
+    <button
+      class="icon-button language"
+      aria-label={t('switchLanguage')}
+      title={t('switchLanguage')}
+      onclick={() => setLocale(i18n.locale === 'de' ? 'en' : 'de')}
+    >
+      {i18n.locale.toUpperCase()}
+    </button>
+    <button class="icon-button" aria-label={t('about')} title={t('about')} onclick={() => (aboutOpen = true)}>
+      <IconInfoCircle size={22} stroke={1.6} />
+    </button>
+  </div>
+{:else}
+  <div class="status" role="status">
+    {#if status === 'loading'}
+      <p>{t('loading')}</p>
+      <div class="bar" aria-hidden="true"><div style:width="{Math.round(progress * 100)}%"></div></div>
+    {:else}
+      <p>{t('loadError')}</p>
+      <button class="retry surface" onclick={start}>{t('retry')}</button>
+    {/if}
+  </div>
+{/if}
+
+{#if aboutOpen}
+  <AboutSheet onclose={() => (aboutOpen = false)} />
+{/if}
+
+<style>
+  canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+    touch-action: none;
+    outline: none;
+  }
+
+  .controls {
+    position: absolute;
+    right: max(12px, env(safe-area-inset-right));
+    bottom: max(12px, env(safe-area-inset-bottom));
+    display: flex;
+    padding: 2px;
+    border-radius: 24px;
+  }
+
+  .language {
+    font-size: 14px;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+  }
+
+  .status {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+    color: var(--text-2);
+    font-size: 15px;
+    pointer-events: none;
+  }
+
+  .status p {
+    margin: 0;
+  }
+
+  .bar {
+    width: 160px;
+    height: 3px;
+    border-radius: 2px;
+    background: var(--hairline);
+    overflow: hidden;
+  }
+
+  .bar div {
+    height: 100%;
+    border-radius: 2px;
+    background: var(--text-2);
+    transition: width 0.2s;
+  }
+
+  .retry {
+    pointer-events: auto;
+    height: 44px;
+    padding: 0 20px;
+    border-radius: 22px;
+    color: var(--text);
+  }
+</style>
