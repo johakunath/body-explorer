@@ -50,6 +50,8 @@ export class BodyModel {
   });
   private readonly loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
   private readonly visibleSystems = new Set<SystemId>();
+  /** Parts the user has hidden one by one; they stay hidden while their system is shown. */
+  private readonly hiddenParts = new Set<string>();
   private readonly loadedFiles = new Set<string>();
   private readonly pending = new Map<string, Promise<void>>();
   private baseUrl = '';
@@ -144,6 +146,7 @@ export class BodyModel {
     this.loadedFiles.clear();
     this.pending.clear();
     this.visibleSystems.clear();
+    this.hiddenParts.clear();
     this.bounds.makeEmpty();
   }
 
@@ -174,7 +177,7 @@ export class BodyModel {
       // Positions are quantised; the node matrix restores real-world metres.
       const matrix = mesh.matrixWorld.clone();
       batch.setMatrixAt(instanceId, matrix);
-      batch.setVisibleAt(instanceId, this.visibleSystems.has(part.system));
+      batch.setVisibleAt(instanceId, this.shouldShow(part));
       ids[instanceId] = part.id;
       this.handles.set(part.id, { part, batch, instanceId, geometry: mesh.geometry, matrix });
     }
@@ -190,8 +193,22 @@ export class BodyModel {
     if (visible) this.visibleSystems.add(system);
     else this.visibleSystems.delete(system);
     for (const handle of this.handles.values()) {
-      if (handle.part.system === system) handle.batch.setVisibleAt(handle.instanceId, visible);
+      if (handle.part.system === system) handle.batch.setVisibleAt(handle.instanceId, this.shouldShow(handle.part));
     }
+  }
+
+  /** Hide or show single parts. A shown part still needs its system to be visible. */
+  setPartsVisible(ids: Iterable<string>, visible: boolean): void {
+    for (const id of ids) {
+      if (visible) this.hiddenParts.delete(id);
+      else this.hiddenParts.add(id);
+      const handle = this.handles.get(id);
+      if (handle) handle.batch.setVisibleAt(handle.instanceId, this.shouldShow(handle.part));
+    }
+  }
+
+  private shouldShow(part: Part): boolean {
+    return this.visibleSystems.has(part.system) && !this.hiddenParts.has(part.id);
   }
 
   isVisible(id: string): boolean {

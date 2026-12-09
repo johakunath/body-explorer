@@ -101,6 +101,9 @@ export class Viewer {
     this.controls.zoomSpeed = 0.9;
     this.controls.minDistance = 0.12;
     this.controls.maxDistance = 9;
+    // Wheel and pinch zoom towards the spot under the pointer or between the
+    // fingers, so one gesture is enough to get close to an organ.
+    this.controls.zoomToCursor = true;
     this.controls.addEventListener('start', () => {
       this.flight = null;
     });
@@ -153,6 +156,12 @@ export class Viewer {
     if (visible) await this.model.ensureSystem(system);
     // The user may have switched it off again while it was loading.
     this.model.setSystemVisible(system, this.wanted.get(system) ?? visible);
+    this.dirty = true;
+  }
+
+  /** Hide or show single parts within their system. */
+  setPartsVisible(ids: Iterable<string>, visible: boolean): void {
+    this.model.setPartsVisible(ids, visible);
     this.dirty = true;
   }
 

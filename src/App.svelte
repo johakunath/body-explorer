@@ -3,10 +3,11 @@
   import IconFocusCentered from '@tabler/icons-svelte/icons/focus-centered';
   import IconInfoCircle from '@tabler/icons-svelte/icons/info-circle';
   import { loadCatalogue, type Part, type SystemId } from './lib/data/catalogue';
-  import { SYSTEMS } from './lib/data/systems';
+  import { SYSTEM_BY_ID, SYSTEMS } from './lib/data/systems';
   import { i18n, setLocale, t } from './lib/i18n.svelte';
   import AboutSheet from './lib/ui/AboutSheet.svelte';
   import PartCard from './lib/ui/PartCard.svelte';
+  import PartList from './lib/ui/PartList.svelte';
   import SearchBox from './lib/ui/SearchBox.svelte';
   import SystemRail from './lib/ui/SystemRail.svelte';
   import { Viewer } from './lib/viewer/Viewer';
@@ -21,6 +22,12 @@
   let parts = $state.raw(new Map<string, Part>());
   let visible = $state<Record<string, boolean>>({});
   let busy = $state<Record<string, boolean>>({});
+  /** Parts hidden one by one in a system's list. */
+  let hidden = $state<Record<string, boolean>>({});
+  /** Systems whose parts can be tapped, and therefore listed. */
+  let listable = $state.raw<Record<string, boolean>>({});
+  /** The system whose list of parts is open. */
+  let listId = $state<SystemId | null>(null);
   let selectedId = $state<string | null>(null);
   let aboutOpen = $state(false);
   let notice = $state<string | null>(null);
@@ -29,6 +36,8 @@
   const selected = $derived(selectedId ? (parts.get(selectedId) ?? null) : null);
   // Only offer systems that actually have parts in the catalogue.
   const systems = $derived(SYSTEMS.filter((s) => s.id in visible));
+  const listSystem = $derived(listId ? (SYSTEM_BY_ID.get(listId) ?? null) : null);
+  const listParts = $derived(listId ? [...parts.values()].filter((p) => p.system === listId) : []);
 
   async function start() {
     if (!viewer) return;
@@ -41,7 +50,11 @@
       await viewer.load(MODELS_URL, catalogue, shown, (fraction) => (progress = fraction));
       parts = new Map(catalogue.parts.map((p) => [p.id, p]));
       visible = Object.fromEntries([...present].map((id) => [id, shown.includes(id)]));
+      const shells = new Set(catalogue.files.filter((f) => f.shell).map((f) => f.id));
+      listable = Object.fromEntries(catalogue.parts.filter((p) => !shells.has(p.file)).map((p) => [p.system, true]));
       busy = {};
+      hidden = {};
+      listId = null;
       status = 'ready';
     } catch (error) {
       console.error(error);
@@ -67,6 +80,7 @@
     if (!on) {
       void viewer.setSystemVisible(id, false);
       if (selected?.system === id) select(null);
+      if (listId === id) listId = null;
       return;
     }
     busy[id] = true;
@@ -101,8 +115,24 @@
     }
     // Skip if the system went off again, or a later choice overtook this one.
     if (run !== revealRun || !visible[part.system]) return;
+    if (hidden[id]) setPartsVisible([id], true);
     select(id);
     viewer.focus(id);
+  }
+
+  /** Hide or show single parts of a system that stays switched on. */
+  function setPartsVisible(ids: string[], show: boolean) {
+    for (const id of ids) hidden[id] = !show;
+    viewer?.setPartsVisible(ids, show);
+    if (!show && selectedId && ids.includes(selectedId)) select(null);
+  }
+
+  /** Open the list of a system's parts; the system is switched on for it. */
+  async function openList(id: SystemId) {
+    listId = id;
+    if (visible[id]) return;
+    await setSystem(id, true);
+    if (!visible[id] && listId === id) listId = null;
   }
 
   onMount(() => {
@@ -115,7 +145,14 @@
     void start();
 
     // Lets the screenshot script and browser tests drive the scene.
-    (window as unknown as { bodyExplorer: unknown }).bodyExplorer = { viewer, select, reveal, setSystem };
+    (window as unknown as { bodyExplorer: unknown }).bodyExplorer = {
+      viewer,
+      select,
+      reveal,
+      setSystem,
+      setPartsVisible,
+      openList,
+    };
 
     return () => {
       darkQuery.removeEventListener('change', onScheme);
@@ -128,7 +165,29 @@
 
 {#if status === 'ready'}
   <SearchBox {parts} onselect={reveal} />
-  <SystemRail {systems} {visible} {busy} ontoggle={(id) => setSystem(id, !visible[id])} />
+  {#if listSystem}
+    {#key listSystem.id}
+      <PartList
+        system={listSystem}
+        parts={listParts}
+        {hidden}
+        {selectedId}
+        busy={busy[listSystem.id] ?? false}
+        onreveal={reveal}
+        onsetvisible={setPartsVisible}
+        onclose={() => (listId = null)}
+      />
+    {/key}
+  {:else}
+    <SystemRail
+      {systems}
+      {visible}
+      {busy}
+      {listable}
+      ontoggle={(id) => setSystem(id, !visible[id])}
+      onlist={openList}
+    />
+  {/if}
 
   {#if selected}
     {#key selected.id}

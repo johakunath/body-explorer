@@ -36,7 +36,7 @@ async function capture(name, { colorScheme, width = 1280, height = 800 }, prepar
 try {
   await capture('overview', { colorScheme: 'light' });
   await capture('liver', { colorScheme: 'light' }, async (page) => {
-    await page.getByRole('button', { name: 'Skelett' }).click();
+    await page.getByRole('button', { name: 'Skelett', exact: true }).click();
     await page.evaluate(() => {
       window.bodyExplorer.select('liver');
       window.bodyExplorer.viewer.focus('liver');
@@ -44,6 +44,12 @@ try {
   });
   await capture('search', { colorScheme: 'light' }, async (page) => {
     await page.getByRole('combobox').fill('nier');
+  });
+  await capture('organ-list', { colorScheme: 'light' }, async (page) => {
+    await page.getByRole('button', { name: 'Skelett', exact: true }).click();
+    await page.getByRole('button', { name: 'Verdauung: Teile anzeigen' }).click();
+    await page.getByRole('button', { name: 'Leber: Ausblenden' }).click();
+    await page.getByRole('button', { name: 'Magen', exact: true }).click();
   });
   await capture('muscles', { colorScheme: 'light' }, async (page) => {
     await page.evaluate(() => window.bodyExplorer.setSystem('muscles', true));

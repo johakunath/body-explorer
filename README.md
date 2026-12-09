@@ -1,14 +1,14 @@
 # Body Explorer
 
-An interactive 3D atlas of the human body for families. Turn the body, switch body systems on and off, tap any bone, muscle or organ to see what it is, or search for it by name. It runs in the browser, installs like an app and works offline.
+An interactive 3D atlas of the human body for families. Turn the body, switch body systems on and off, tap any bone, muscle or organ to see what it is, or search for it by name. Every system opens into a list of its parts, which can be hidden one by one. It runs in the browser, installs like an app and works offline.
 
 **[Open the live demo](https://johakunath.github.io/body-explorer/)**
 
 ![Skeleton, organs, heart and blood vessels in the default view](docs/screenshots/overview.png)
 
-| Search | Muscles | Brain and nerves |
-| --- | --- | --- |
-| ![Search results for "nier": kidney, renal pelvis, renal vessels](docs/screenshots/search.png) | ![Muscle layer switched on](docs/screenshots/muscles.png) | ![Left frontal lobe selected](docs/screenshots/brain.png) |
+| Search | Organs one by one | Muscles | Brain and nerves |
+| --- | --- | --- | --- |
+| ![Search results for "nier": kidney, renal pelvis, renal vessels](docs/screenshots/search.png) | ![List of the digestive organs with the liver hidden and the stomach selected](docs/screenshots/organ-list.png) | ![Muscle layer switched on](docs/screenshots/muscles.png) | ![Left frontal lobe selected](docs/screenshots/brain.png) |
 
 | Find an organ | Skin outline | Dark mode | Phone |
 | --- | --- | --- | --- |
@@ -28,9 +28,9 @@ The project is built in phases. Phases 1 and 2 are done.
 | Phase | Scope | State |
 | --- | --- | --- |
 | 1 Foundation | Model pipeline, skeleton, organs and heart, tap to select, layers, offline install | Done |
-| 2 Atlas | Muscles, joints, all blood vessels, brain and nerves, lymph nodes, skin; search; German names | Done |
+| 2 Atlas | Muscles, joints, all blood vessels, brain and nerves, lymph nodes, skin; search; German names; a list of parts per system | Done |
 | 3 Content and voice | Short explanations at two depths (children, adults), read aloud | Next |
-| 4 Polish | Performance pass, accessibility, demo GIF | Planned |
+| 4 Polish | Performance pass, accessibility, demo GIF, a beating heart and breathing lungs | Planned |
 | 5 Cells | Zoom down to blood cells, immune cells, bacteria and viruses | Later |
 
 Today the app shows 2,436 parts in twelve body systems. Every part has its English name and, with a handful of exceptions, its Latin term. The parts a family is likely to look for (about 950 of them, counting left and right) also have a hand-checked German name; the rest are shown under their Latin term, as German anatomy books do.

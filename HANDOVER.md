@@ -2,10 +2,49 @@
 
 Short status notes, newest phase first. Updated at the end of every phase.
 
-## Phase 2 – Atlas (2026-12-09)
+## Phase 2b – Organ lists and zoom (2026-12-09)
 
 **State:** built and tested; in review as a pull request on the branch
-`phase-2-atlas`. Live once it is merged.
+`organ-lists`. Live once it is merged.
+
+### What exists
+
+- Every system button has a small arrow that opens the list of its parts
+  (the system is switched on if it was off). Left and right share one row.
+  - Tap a name: the camera flies to the part; tap a pair again for the other side.
+  - Tap the eye: that part is hidden or shown, the rest of the system stays.
+  - The eye in the header hides or shows everything in the list, so "only the
+    stomach" is: hide all, tap "Magen".
+  - Hidden parts stay hidden while the system is switched off and on; finding
+    a hidden part through the search shows it again.
+- Mouse wheel and two-finger pinch now zoom towards the pointer or the spot
+  between the fingers instead of the centre of the view. Moving the view
+  without turning it: drag with two fingers, or with the right mouse button.
+- Checks: type check, 21 unit tests, 17 browser tests.
+
+### Test on the tablet
+
+1. Tap the arrow next to "Verdauung". A list of 26 organs replaces the buttons.
+2. Tap the eye next to "Leber": the liver disappears, the stomach behind it
+   shows. Tap the eye again.
+3. Tap the eye at the top of the list (everything goes), then tap "Magen".
+4. Tap the arrow at the top left to get the buttons back.
+5. Pinch with two fingers over a hand: the view should close in on the hand,
+   not on the belly.
+
+### Backlog (asked for on 2026-12-09)
+
+- **Moving organs.** Beating heart (atria and ventricles alternating) and
+  breathing lungs: about half a session each, planned for phase 4. They need
+  continuous rendering while they run, so they get a switch. A stomach or
+  bowel that visibly squeezes needs the surface itself to deform and is a
+  larger piece of work; not scheduled.
+- **Skin** is the last button ("Haut"), off at the start, see-through and not
+  tappable. Open question from the user's side: start with it on, or solid?
+
+## Phase 2 – Atlas (2026-12-09)
+
+**State:** done and merged ([pull request 2](https://github.com/johakunath/body-explorer/pull/2)); live on GitHub Pages.
 
 ### What exists
 
@@ -46,8 +85,8 @@ Short status notes, newest phase first. Updated at the end of every phase.
 
 ### Test on the tablet
 
-After the pull request is merged: https://johakunath.github.io/body-explorer/
-(if the old version still shows, close the app once and open it again).
+https://johakunath.github.io/body-explorer/ (if the old version still shows,
+close the app once and open it again).
 
 1. The body appears with blood vessels. Count twelve chips on the left; they
    should all fit without scrolling.
@@ -78,8 +117,8 @@ vessels make the start view too busy, any name that reads wrong.
 - The source has no rectum, caecum or anal canal as separate objects and no
   ileum; "Jejunum" is shown as "Leerdarm und Krummdarm".
 - No explanatory texts or read-aloud yet (phase 3). The model is male only.
-- Hiding is still all-or-nothing per system; fading or isolating one part is
-  not built.
+- Hiding was all-or-nothing per system (single parts can be hidden since
+  phase 2b; fading is still not built).
 - Not yet tried on the real tablet with all systems on (about 1.9 million
   triangles).
 
@@ -182,8 +221,8 @@ finger, colours that look wrong.
 - Object naming in the source: `.l` / `.r` are body sides; `.j`, `.i`, `.t`,
   `.s`, `.g` are labels and group headings; `.o*` / `.e*` are muscle origins
   and insertions.
-- `window.bodyExplorer` exposes the viewer plus `select`, `reveal` and
-  `setSystem` for screenshots and tests.
+- `window.bodyExplorer` exposes the viewer plus `select`, `reveal`,
+  `setSystem`, `setPartsVisible` and `openList` for screenshots and tests.
 - Rebuild one model file: `node pipeline/run-blender.mjs muscles`, then
   `node pipeline/optimize.mjs` (always run the optimiser without arguments at
   the end, so `parts.json` and the review list are rewritten).

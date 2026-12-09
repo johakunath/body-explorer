@@ -17,12 +17,26 @@ test.beforeEach(async ({ page }) => {
   await expect(page.getByRole('navigation')).toBeVisible({ timeout: 30_000 });
 });
 
+/** The on/off buttons of the systems (each may have a second button that opens its list of parts). */
+function chips(page: Page) {
+  return page.getByRole('navigation').locator('button[aria-pressed]');
+}
+
+function partVisible(page: Page, id: string): Promise<boolean> {
+  return page.evaluate((partId) => {
+    const { viewer } = (
+      window as unknown as { bodyExplorer: { viewer: { model: { isVisible: (id: string) => boolean } } } }
+    ).bodyExplorer;
+    return viewer.model.isVisible(partId);
+  }, id);
+}
+
 test('loads the model and offers every body system', async ({ page }) => {
-  const chips = page.getByRole('navigation').getByRole('button');
-  await expect(chips).toHaveCount(SYSTEM_COUNT);
-  await expect(chips.first()).toHaveText('Skelett');
-  await expect(chips.first()).toHaveAttribute('aria-pressed', 'true');
-  await expect(page.getByRole('button', { name: 'Muskeln' })).toHaveAttribute('aria-pressed', 'false');
+  await expect(chips(page)).toHaveCount(SYSTEM_COUNT);
+  const chips_ = chips(page);
+  await expect(chips_.first()).toHaveText('Skelett');
+  await expect(chips_.first()).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.getByRole('button', { name: 'Muskeln', exact: true })).toHaveAttribute('aria-pressed', 'false');
 });
 
 test('tapping a part opens its card, hiding its system closes it', async ({ page }) => {
@@ -33,7 +47,7 @@ test('tapping a part opens its card, hiding its system closes it', async ({ page
   await expect(card.getByRole('heading')).not.toBeEmpty();
   await expect(card).toContainText('Skelett');
 
-  await page.getByRole('button', { name: 'Skelett' }).click();
+  await page.getByRole('button', { name: 'Skelett', exact: true }).click();
   await expect(card).toBeHidden();
 });
 
@@ -44,14 +58,38 @@ test('tapping empty space clears the selection', async ({ page }) => {
   await expect(page.getByRole('complementary')).toBeHidden();
 });
 
+test('the mouse wheel zooms towards the pointer', async ({ page }) => {
+  const view = () =>
+    page.evaluate(() => {
+      const { viewer } = (
+        window as unknown as {
+          bodyExplorer: {
+            viewer: {
+              camera: { position: { distanceTo: (v: unknown) => number } };
+              controls: { target: { x: number; y: number } };
+            };
+          };
+        }
+      ).bodyExplorer;
+      return { distance: viewer.camera.position.distanceTo(viewer.controls.target), x: viewer.controls.target.x };
+    });
+  const before = await view();
+  // Over the body's left hand, to the right of the centre of the screen.
+  await page.mouse.move(775, 440);
+  await page.mouse.wheel(0, -600);
+  await expect.poll(async () => (await view()).distance).toBeLessThan(before.distance * 0.8);
+  // The view moved towards the pointer instead of only towards the centre.
+  expect((await view()).x).toBeGreaterThan(before.x + 0.05);
+});
+
 test('switches the interface language', async ({ page }) => {
   await page.getByRole('button', { name: 'Switch to English' }).click();
-  await expect(page.getByRole('navigation').getByRole('button').first()).toHaveText('Skeleton');
+  await expect(chips(page).first()).toHaveText('Skeleton');
 });
 
 test('a system that starts hidden is downloaded when it is switched on', async ({ page }) => {
   expect(await batches(page)).toBe(INITIAL_BATCHES);
-  const muscles = page.getByRole('button', { name: 'Muskeln' });
+  const muscles = page.getByRole('button', { name: 'Muskeln', exact: true });
   await muscles.click();
   await expect(muscles).toHaveAttribute('aria-pressed', 'true');
   await expect.poll(() => batches(page), { timeout: 30_000 }).toBe(INITIAL_BATCHES + 1);
@@ -61,6 +99,67 @@ test('a system that starts hidden is downloaded when it is switched on', async (
   await muscles.click();
   await expect(muscles).not.toHaveAttribute('aria-busy', 'true');
   expect(await batches(page)).toBe(INITIAL_BATCHES + 1);
+});
+
+test('the parts of a system can be listed, hidden one by one and shown again', async ({ page }) => {
+  await page.getByRole('button', { name: 'Verdauung: Teile anzeigen' }).click();
+  const list = page.getByRole('region', { name: 'Verdauung' });
+  await expect(list.getByRole('listitem')).toHaveCount(26);
+  await expect(page.getByRole('navigation')).toBeHidden();
+
+  // Hide one organ.
+  await list.getByRole('button', { name: 'Leber: Ausblenden' }).click();
+  expect(await partVisible(page, 'liver')).toBe(false);
+  expect(await partVisible(page, 'stomach')).toBe(true);
+
+  // Hide everything, then bring one organ back by tapping its name.
+  await list.getByRole('button', { name: 'Alle ausblenden' }).click();
+  expect(await partVisible(page, 'stomach')).toBe(false);
+  await list.getByRole('button', { name: 'Magen', exact: true }).click();
+  await expect(page.getByRole('complementary').getByRole('heading')).toHaveText('Magen');
+  expect(await partVisible(page, 'stomach')).toBe(true);
+  expect(await partVisible(page, 'liver')).toBe(false);
+
+  // Hiding the selected part closes its card.
+  await list.getByRole('button', { name: 'Magen: Ausblenden' }).click();
+  await expect(page.getByRole('complementary')).toBeHidden();
+
+  await list.getByRole('button', { name: 'Alle einblenden' }).click();
+  expect(await partVisible(page, 'liver')).toBe(true);
+
+  await list.getByRole('button', { name: 'Zurück' }).click();
+  await expect(chips(page)).toHaveCount(SYSTEM_COUNT);
+});
+
+test('a pair shares one row; tapping it again goes to the other side', async ({ page }) => {
+  await page.getByRole('button', { name: 'Nieren und Blase: Teile anzeigen' }).click();
+  const kidney = page.getByRole('region', { name: 'Nieren und Blase' }).getByRole('button', { name: 'Niere', exact: true });
+  const card = page.getByRole('complementary');
+  await kidney.click();
+  await expect(card).toContainText('links');
+  await kidney.click();
+  await expect(card).toContainText('rechts');
+});
+
+test('opening the list of a hidden system switches it on', async ({ page }) => {
+  await page.getByRole('button', { name: 'Muskeln: Teile anzeigen' }).click();
+  const list = page.getByRole('region', { name: 'Muskeln' });
+  await expect(list.getByRole('button', { name: 'Schneidermuskel', exact: true })).toBeVisible();
+  await expect.poll(() => batches(page), { timeout: 30_000 }).toBe(INITIAL_BATCHES + 1);
+  await list.getByRole('button', { name: 'Zurück' }).click();
+  await expect(page.getByRole('button', { name: 'Muskeln', exact: true })).toHaveAttribute('aria-pressed', 'true');
+});
+
+test('searching for a part that was hidden shows it again', async ({ page }) => {
+  await page.getByRole('button', { name: 'Abwehr: Teile anzeigen' }).click();
+  await page.getByRole('button', { name: 'Milz: Ausblenden' }).click();
+  expect(await partVisible(page, 'spleen')).toBe(false);
+
+  const search = page.getByRole('combobox', { name: 'Suchen' });
+  await search.fill('milz');
+  await search.press('Enter');
+  await expect(page.getByRole('complementary').getByRole('heading')).toHaveText('Milz');
+  expect(await partVisible(page, 'spleen')).toBe(true);
 });
 
 test('search finds a part by its German name and shows it', async ({ page }) => {
@@ -76,7 +175,7 @@ test('search finds a part by its German name and shows it', async ({ page }) => 
 });
 
 test('choosing a search result switches its system on', async ({ page }) => {
-  const muscles = page.getByRole('button', { name: 'Muskeln' });
+  const muscles = page.getByRole('button', { name: 'Muskeln', exact: true });
   await expect(muscles).toHaveAttribute('aria-pressed', 'false');
 
   await page.getByRole('combobox', { name: 'Suchen' }).fill('schneidermuskel');
@@ -108,9 +207,9 @@ test('works offline after the first visit, including systems not opened yet', as
   );
   await context.setOffline(true);
   await page.reload();
-  await expect(page.getByRole('navigation').getByRole('button')).toHaveCount(SYSTEM_COUNT, { timeout: 30_000 });
+  await expect(chips(page)).toHaveCount(SYSTEM_COUNT, { timeout: 30_000 });
 
-  const nerves = page.getByRole('button', { name: 'Gehirn und Nerven' });
+  const nerves = page.getByRole('button', { name: 'Gehirn und Nerven', exact: true });
   await nerves.click();
   await expect.poll(() => batches(page), { timeout: 30_000 }).toBe(INITIAL_BATCHES + 1);
   await expect(nerves).toHaveAttribute('aria-pressed', 'true');
@@ -130,7 +229,7 @@ test.describe('without a service worker', () => {
     // Ignore the visit from beforeEach; start again with the failing route in place.
     await page.goto('/');
     await page.getByRole('button', { name: 'Erneut versuchen' }).click({ timeout: 30_000 });
-    await expect(page.getByRole('navigation').getByRole('button')).toHaveCount(SYSTEM_COUNT, { timeout: 30_000 });
+    await expect(chips(page)).toHaveCount(SYSTEM_COUNT, { timeout: 30_000 });
     expect(await batches(page)).toBe(INITIAL_BATCHES);
   });
 
@@ -139,7 +238,7 @@ test.describe('without a service worker', () => {
       await new Promise((resolve) => setTimeout(resolve, 2000));
       await route.continue();
     });
-    const muscles = page.getByRole('button', { name: 'Muskeln' });
+    const muscles = page.getByRole('button', { name: 'Muskeln', exact: true });
     await muscles.click();
     await expect(muscles).toHaveAttribute('aria-busy', 'true');
 
@@ -161,7 +260,7 @@ test.describe('without a service worker', () => {
       failed = true;
       return route.abort();
     });
-    const joints = page.getByRole('button', { name: 'Gelenke und Bänder' });
+    const joints = page.getByRole('button', { name: 'Gelenke und Bänder', exact: true });
     await joints.click();
     await expect(page.getByText('Das konnte nicht geladen werden')).toBeVisible();
     await expect(joints).toHaveAttribute('aria-pressed', 'false');
