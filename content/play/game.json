@@ -4,7 +4,7 @@
   { "name": { "de": "Leber", "en": "Liver" }, "question": { "de": "Wo ist die Leber?", "en": "Where is the liver?" }, "ids": ["liver"], "without": ["skeleton"] },
   { "name": { "de": "Magen", "en": "Stomach" }, "question": { "de": "Wo ist der Magen?", "en": "Where is the stomach?" }, "ids": ["stomach"], "without": ["skeleton"] },
   { "name": { "de": "Dünndarm", "en": "Small intestine" }, "question": { "de": "Wo ist der Dünndarm?", "en": "Where is the small intestine?" }, "ids": ["jejunum-and-ileum", "duodenum"], "without": ["skeleton"] },
-  { "name": { "de": "Dickdarm", "en": "Large intestine" }, "question": { "de": "Wo ist der Dickdarm?", "en": "Where is the large intestine?" }, "ids": ["ascending-colon", "transverse-colon", "descending-colon", "sigmoid-colon"], "without": ["skeleton"] },
+  { "name": { "de": "Dickdarm", "en": "Large intestine" }, "question": { "de": "Wo ist der Dickdarm?", "en": "Where is the large intestine?" }, "ids": ["ascending-colon", "transverse-colon", "descending-colon", "sigmoid-colon", "vermiform-appendix"], "without": ["skeleton"] },
   { "name": { "de": "Niere", "en": "Kidney" }, "question": { "de": "Wo ist eine Niere?", "en": "Where is a kidney?" }, "ids": ["kidney-l", "kidney-r"], "without": ["skeleton"] },
   { "name": { "de": "Harnblase", "en": "Bladder" }, "question": { "de": "Wo ist die Harnblase?", "en": "Where is the bladder?" }, "ids": ["urinary-bladder"], "without": ["skeleton"] },
   { "name": { "de": "Milz", "en": "Spleen" }, "question": { "de": "Wo ist die Milz?", "en": "Where is the spleen?" }, "ids": ["spleen"], "without": ["skeleton"] },

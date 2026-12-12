@@ -9,7 +9,11 @@ export interface GameTarget {
   question: Record<Locale, string>;
   /** Tapping any of these parts counts as found. */
   ids: string[];
-  /** Systems switched off for the round because they cover the target. */
+  /**
+   * Systems switched off for the round because they cover the target. The
+   * systems that are off when the app opens (muscles, skin, …) are always
+   * switched off as well.
+   */
   without?: SystemId[];
 }
 

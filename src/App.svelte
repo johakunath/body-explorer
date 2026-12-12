@@ -43,7 +43,7 @@
   let play = $state.raw<PlayMode | null>(null);
   let playBar = $state<PlayBar>();
   /** What the game or tour found when it started, to put back when it ends. */
-  let beforePlay: { visible: Record<string, boolean>; focusMode: boolean } | null = null;
+  let beforePlay: { visible: Record<string, boolean>; hidden: Record<string, boolean>; focusMode: boolean } | null = null;
   let notice = $state<string | null>(null);
   let noticeTimer = 0;
 
@@ -93,8 +93,11 @@
 
   /** Open the part named after the `#` of the address, if there is one. */
   function openLinkedPart() {
+    if (play) return;
     const id = partFromHash(location.hash, parts);
-    if (id && !play) void reveal(id);
+    if (id) void reveal(id);
+    // Going back to the plain address closes the card again.
+    else if (!location.hash && selectedId) select(null);
   }
 
   async function share() {
@@ -172,10 +175,20 @@
 
   /** What the game and the tours may do to the body. */
   const playApi: PlayApi = {
-    show: (ids) => reveal(ids[0], ids.slice(1)),
-    clear: () => select(null),
+    // Nothing a game or tour still has under way may change the body once it has ended.
+    show: async (ids) => {
+      if (play) await reveal(ids[0], ids.slice(1));
+    },
+    clear: () => {
+      revealRun++;
+      select(null);
+    },
+    unhide: (ids) => {
+      const off = ids.filter((id) => hidden[id]);
+      if (off.length) setPartsVisible(off, true);
+    },
     setSystem: async (id, on) => {
-      if (id in visible && visible[id] !== on) await setSystem(id, on);
+      if (play && id in visible && visible[id] !== on) await setSystem(id, on);
     },
     setFocusMode,
     resetView: () => viewer?.resetView(),
@@ -183,7 +196,10 @@
 
   function startPlay(mode: PlayMode) {
     playMenuOpen = false;
-    beforePlay ??= { visible: { ...visible }, focusMode };
+    beforePlay ??= { visible: { ...visible }, hidden: { ...hidden }, focusMode };
+    // Whatever was selected, or still on its way, belongs to what came before.
+    revealRun++;
+    select(null);
     listId = null;
     play = mode;
   }
@@ -198,6 +214,9 @@
     for (const [id, on] of Object.entries(beforePlay.visible)) {
       if (visible[id] !== on) void setSystem(id as SystemId, on);
     }
+    const hideAgain = Object.keys(beforePlay.hidden).filter((id) => beforePlay!.hidden[id] && !hidden[id]);
+    if (hideAgain.length) setPartsVisible(hideAgain, false);
+    viewer?.resetView();
     beforePlay = null;
   }
 

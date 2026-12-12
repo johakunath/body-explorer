@@ -6,16 +6,15 @@ Short status notes, updated at the end of every phase. Finished phases are in
 
 ## Now (2026-12-12)
 
-- Phases 1, 2 and 2b are done, merged and live at
-  https://johakunath.github.io/body-explorer/ ; phase 2c is in review.
+- Phases 1, 2, 2b and 2c are done, merged and live at
+  https://johakunath.github.io/body-explorer/
 - Twelve systems, 2,436 parts, nine model files (17 MB, about 1.9 million
   triangles).
 - Next: phase 3, content and voice (see the end of this page).
 
 ## Phase 2c – Isolate, links, tours and a game (2026-12-12)
 
-**State:** built and tested; in review as a pull request on the branch
-`ai-readiness`. Live once it is merged.
+**State:** done and merged ([pull request 4](https://github.com/johakunath/body-explorer/pull/4)); live on GitHub Pages.
 
 ### What exists
 

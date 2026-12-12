@@ -4,6 +4,7 @@
   import type { Part, SystemId } from '../data/catalogue';
   import { partTitle } from '../data/names';
   import { GAME_TARGETS, shuffled, type PlayMode } from '../data/play';
+  import { SYSTEMS } from '../data/systems';
   import { i18n, t } from '../i18n.svelte';
 
   /** What the game and the tours may do to the body. */
@@ -11,6 +12,8 @@
     /** Switch the systems of these parts on, highlight them together and fly to them. */
     show: (ids: string[]) => Promise<void>;
     clear: () => void;
+    /** Show parts again that were hidden one by one. */
+    unhide: (ids: string[]) => void;
     setSystem: (id: SystemId, on: boolean) => Promise<void>;
     setFocusMode: (on: boolean) => void;
     resetView: () => void;
@@ -58,8 +61,14 @@
     api.clear();
     api.setFocusMode(false);
     api.resetView();
-    for (const system of next.without ?? []) await api.setSystem(system, false);
-    await api.setSystem(parts.get(next.ids[0])!.system, true);
+    const own = parts.get(next.ids[0])!.system;
+    // Everything that would lie over the target: the layers that start switched off, and what the round names.
+    const covering = [...SYSTEMS.filter((system) => !system.initiallyVisible).map((system) => system.id), ...(next.without ?? [])];
+    for (const system of covering) if (system !== own) await api.setSystem(system, false);
+    api.unhide(next.ids);
+    // The game may have been closed, or the next round started, while a system was switching.
+    if (!alive || round !== index) return;
+    await api.setSystem(own, true);
   }
 
   function solve(by: 'right' | 'shown') {
@@ -78,9 +87,14 @@
     outcome = 'wrong';
   }
 
+  let alive = true;
+
   onMount(() => {
     if (mode.kind === 'tour') showStep(0);
     else void ask(0);
+    return () => {
+      alive = false;
+    };
   });
 </script>
 

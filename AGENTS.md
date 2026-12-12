@@ -21,8 +21,7 @@ glTF-Transform). No backend, no secrets, no environment variables.
 | `npm run parts -- <text>` | Look up parts in the catalogue | light |
 
 Run heavy jobs one at a time. CI (`.github/workflows/ci.yml`) runs check, unit
-tests and build, and deploys `main` to GitHub Pages. It does not run the
-browser tests: run them locally before a pull request that touches `src/`.
+tests, build and the browser tests, and deploys `main` to GitHub Pages.
 
 ## Do not read these files
 
