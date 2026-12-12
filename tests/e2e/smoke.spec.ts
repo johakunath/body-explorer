@@ -271,3 +271,114 @@ test.describe('without a service worker', () => {
     await expect(joints).toHaveAttribute('aria-pressed', 'true');
   });
 });
+
+function ghosted(page: Page): Promise<boolean> {
+  return page.evaluate(() => {
+    const { viewer } = (window as unknown as { bodyExplorer: { viewer: { model: { ghost: boolean } } } }).bodyExplorer;
+    return viewer.model.ghost;
+  });
+}
+
+/** A tap on the body, as the viewer reports it. */
+function tapPart(page: Page, id: string): Promise<void> {
+  return page.evaluate((partId) => {
+    const { viewer } = (window as unknown as { bodyExplorer: { viewer: { onPick: (id: string) => void } } })
+      .bodyExplorer;
+    viewer.onPick(partId);
+  }, id);
+}
+
+test('isolating a part fades the rest of the body until the selection is cleared', async ({ page }) => {
+  await page.getByRole('combobox').fill('milz');
+  await page.getByRole('option').first().click();
+  const card = page.getByRole('complementary');
+  expect(await ghosted(page)).toBe(false);
+
+  await card.getByRole('button', { name: 'Freistellen' }).click();
+  await expect(card.getByRole('button', { name: 'Freistellen' })).toHaveAttribute('aria-pressed', 'true');
+  expect(await ghosted(page)).toBe(true);
+
+  // The mode stays on for the next part, and the body is solid while nothing is selected.
+  await card.getByRole('button', { name: 'Schließen' }).click();
+  expect(await ghosted(page)).toBe(false);
+  await tapPart(page, 'liver');
+  expect(await ghosted(page)).toBe(true);
+});
+
+test('a link opens the app on its part, by id or by name', async ({ page }) => {
+  await page.goto('/#spleen');
+  await expect(page.getByRole('complementary').getByRole('heading')).toHaveText('Milz');
+
+  // A name works as well; the address then settles on the id.
+  await page.goto('/#leber');
+  await page.reload();
+  await expect(page.getByRole('complementary').getByRole('heading')).toHaveText('Leber');
+  await expect(page).toHaveURL(/#liver$/);
+
+  // Closing the card takes the part out of the address again.
+  await page.getByRole('complementary').getByRole('button', { name: 'Schließen' }).click();
+  await expect(page).not.toHaveURL(/#/);
+});
+
+test('sharing a part copies its link where the device has no share sheet', async ({ page, context }) => {
+  await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+  await page.evaluate(() => Object.defineProperty(navigator, 'share', { value: undefined, configurable: true }));
+  await tapPart(page, 'stomach');
+  await page.getByRole('complementary').getByRole('button', { name: 'Link teilen' }).click();
+  await expect(page.getByRole('alert')).toHaveText('Link kopiert');
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toMatch(/#stomach$/);
+});
+
+test('a tour walks through its parts and puts the body back afterwards', async ({ page }) => {
+  await page.getByRole('button', { name: 'Spielen und entdecken' }).click();
+  await page.getByRole('menuitem', { name: 'Der Weg der Luft' }).click();
+  const bar = page.getByRole('region', { name: 'Der Weg der Luft' });
+  await expect(bar.getByRole('heading')).toHaveText('Nase');
+  await expect(bar).toContainText('1 von 6');
+  expect(await ghosted(page)).toBe(true);
+  await expect(bar.getByRole('button', { name: 'Zurück' })).toBeDisabled();
+
+  // The last step is the diaphragm, a muscle: its system is fetched and switched on for it.
+  for (let step = 2; step <= 6; step++) await bar.getByRole('button', { name: 'Weiter' }).click();
+  await expect(bar.getByRole('heading')).toHaveText('Zwerchfell');
+  const muscles = page.getByRole('button', { name: 'Muskeln', exact: true });
+  await expect(muscles).toHaveAttribute('aria-pressed', 'true');
+  await expect.poll(() => partVisible(page, 'diaphragm')).toBe(true);
+
+  await bar.getByRole('button', { name: 'Fertig' }).click();
+  await expect(bar).toBeHidden();
+  await expect(muscles).toHaveAttribute('aria-pressed', 'false');
+  expect(await ghosted(page)).toBe(false);
+  await expect(page.getByRole('complementary')).toBeHidden();
+});
+
+test('the game judges a tap, shows the answer on request and counts what was found', async ({ page }) => {
+  await page.getByRole('button', { name: 'Spielen und entdecken' }).click();
+  await page.getByRole('menuitem', { name: 'Suchspiel' }).click();
+  const bar = page.getByRole('region', { name: 'Suchspiel' });
+  await expect(bar).toContainText('0 gefunden');
+  await expect(bar.getByRole('heading')).toContainText('Wo ist');
+
+  // A wrong tap names what was tapped; no card opens during the game.
+  const target = (await bar.getAttribute('data-target'))!;
+  await tapPart(page, target === 'mandible' ? 'liver' : 'mandible');
+  await expect(bar.getByRole('status')).toContainText(target === 'mandible' ? 'Leber' : 'Unterkiefer');
+  await expect(page.getByRole('complementary')).toBeHidden();
+
+  await tapPart(page, target);
+  await expect(bar.getByRole('status')).toHaveText('Richtig!');
+  await expect(bar).toContainText('1 gefunden');
+  await expect.poll(() => ghosted(page)).toBe(true);
+
+  // The next round can be given up; that does not count.
+  await bar.getByRole('button', { name: 'Weiter' }).click();
+  await expect(bar.getByRole('heading')).toContainText('Wo ist');
+  await bar.getByRole('button', { name: 'Zeig es mir' }).click();
+  await expect(bar.getByRole('status')).toHaveText('Hier ist es.');
+  await expect(bar).toContainText('1 gefunden');
+
+  // Ending the game brings back the systems it switched off.
+  await bar.getByRole('button', { name: 'Schließen' }).click();
+  await expect(page.getByRole('button', { name: 'Skelett', exact: true })).toHaveAttribute('aria-pressed', 'true');
+  expect(await ghosted(page)).toBe(false);
+});

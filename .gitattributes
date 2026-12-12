@@ -1,3 +1,5 @@
 * text=auto eol=lf
 *.glb binary
 *.png binary
+public/models/parts.json linguist-generated
+content/review/names.csv linguist-generated

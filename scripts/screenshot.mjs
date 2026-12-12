@@ -1,6 +1,6 @@
 /**
  * Capture the README screenshots from the production build.
- * Usage: npm run build && npm run screenshot
+ * Usage: npm run build && npm run screenshot [-- name ...]   (no names = all)
  */
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -15,7 +15,10 @@ const browser = await chromium.launch({
   args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'],
 });
 
+const only = new Set(process.argv.slice(2));
+
 async function capture(name, { colorScheme, width = 1280, height = 800 }, prepare) {
+  if (only.size && !only.has(name)) return;
   const context = await browser.newContext({
     viewport: { width, height },
     deviceScaleFactor: 2,
@@ -64,6 +67,21 @@ try {
   });
   await capture('skin', { colorScheme: 'light' }, async (page) => {
     await page.evaluate(() => window.bodyExplorer.setSystem('skin', true));
+  });
+  await capture('focus', { colorScheme: 'light' }, async (page) => {
+    await page.evaluate(async () => {
+      window.bodyExplorer.setFocusMode(true);
+      await window.bodyExplorer.reveal('spleen');
+    });
+  });
+  await capture('tour', { colorScheme: 'light' }, async (page) => {
+    await page.getByRole('button', { name: 'Spielen und entdecken' }).click();
+    await page.getByRole('menuitem', { name: 'Der Weg des Essens' }).click();
+    for (let step = 2; step <= 5; step++) await page.getByRole('button', { name: 'Weiter' }).click();
+  });
+  await capture('game', { colorScheme: 'light' }, async (page) => {
+    await page.getByRole('button', { name: 'Spielen und entdecken' }).click();
+    await page.getByRole('menuitem', { name: 'Suchspiel' }).click();
   });
   await capture('overview-dark', { colorScheme: 'dark' });
   await capture('phone', { colorScheme: 'light', width: 390, height: 780 }, async (page) => {

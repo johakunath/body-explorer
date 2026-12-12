@@ -1,0 +1,5 @@
+# Kept out of ripgrep-based search (used by most AI coding tools): large
+# generated files whose matches would flood the results. See AGENTS.md.
+public/models/parts.json
+content/review/names.csv
+package-lock.json

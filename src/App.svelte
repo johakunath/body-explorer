@@ -2,12 +2,18 @@
   import { onMount } from 'svelte';
   import IconFocusCentered from '@tabler/icons-svelte/icons/focus-centered';
   import IconInfoCircle from '@tabler/icons-svelte/icons/info-circle';
+  import IconTarget from '@tabler/icons-svelte/icons/target';
   import { loadCatalogue, type Part, type SystemId } from './lib/data/catalogue';
+  import { partTitle } from './lib/data/names';
+  import { linkToPart, partFromHash } from './lib/data/partLinks';
+  import type { PlayMode } from './lib/data/play';
   import { SYSTEM_BY_ID, SYSTEMS } from './lib/data/systems';
   import { i18n, setLocale, t } from './lib/i18n.svelte';
   import AboutSheet from './lib/ui/AboutSheet.svelte';
   import PartCard from './lib/ui/PartCard.svelte';
   import PartList from './lib/ui/PartList.svelte';
+  import PlayBar, { type PlayApi } from './lib/ui/PlayBar.svelte';
+  import PlayMenu from './lib/ui/PlayMenu.svelte';
   import SearchBox from './lib/ui/SearchBox.svelte';
   import SystemRail from './lib/ui/SystemRail.svelte';
   import { Viewer } from './lib/viewer/Viewer';
@@ -30,6 +36,14 @@
   let listId = $state<SystemId | null>(null);
   let selectedId = $state<string | null>(null);
   let aboutOpen = $state(false);
+  /** Fade the rest of the body while a part is selected. */
+  let focusMode = $state(false);
+  let playMenuOpen = $state(false);
+  /** The running game or tour. */
+  let play = $state.raw<PlayMode | null>(null);
+  let playBar = $state<PlayBar>();
+  /** What the game or tour found when it started, to put back when it ends. */
+  let beforePlay: { visible: Record<string, boolean>; hidden: Record<string, boolean>; focusMode: boolean } | null = null;
   let notice = $state<string | null>(null);
   let noticeTimer = 0;
 
@@ -55,16 +69,49 @@
       busy = {};
       hidden = {};
       listId = null;
+      play = null;
+      beforePlay = null;
       status = 'ready';
+      openLinkedPart();
     } catch (error) {
       console.error(error);
       status = 'error';
     }
   }
 
-  function select(id: string | null) {
+  function select(id: string | null, extra: string[] = []) {
     selectedId = id;
-    viewer?.select(id);
+    viewer?.select(id, extra);
+    // Keep the address in step, so it can be shared or bookmarked as it is.
+    if (!play) history.replaceState(null, '', id ? `#${encodeURIComponent(id)}` : location.pathname + location.search);
+  }
+
+  function setFocusMode(on: boolean) {
+    focusMode = on;
+    viewer?.setFocusMode(on);
+  }
+
+  /** Open the part named after the `#` of the address, if there is one. */
+  function openLinkedPart() {
+    if (play) return;
+    const id = partFromHash(location.hash, parts);
+    if (id) void reveal(id);
+    // Going back to the plain address closes the card again.
+    else if (!location.hash && selectedId) select(null);
+  }
+
+  async function share() {
+    if (!selected) return;
+    const url = linkToPart(selected.id, location);
+    try {
+      if (navigator.share) await navigator.share({ title: partTitle(selected, i18n.locale), url });
+      else {
+        await navigator.clipboard.writeText(url);
+        say(t('linkCopied'));
+      }
+    } catch {
+      // Sharing was cancelled, or the clipboard is not available; the address bar still has the link.
+    }
   }
 
   function say(message: string) {
@@ -97,27 +144,86 @@
 
   let revealRun = 0;
 
-  /** Bring a part on screen: switch its system on if needed, select it and fly to it. */
-  async function reveal(id: string) {
-    const part = parts.get(id);
-    if (!part || !viewer) return;
+  /**
+   * Bring a part on screen: switch its system on if needed, select it and fly to it.
+   * `extra` parts are highlighted and framed together with it.
+   */
+  async function reveal(id: string, extra: string[] = []) {
+    const ids = [id, ...extra].filter((partId) => parts.has(partId));
+    if (!parts.has(id) || !viewer) return;
     const run = ++revealRun;
-    if (!visible[part.system]) {
-      await setSystem(part.system, true);
-    } else {
-      // The system may have been switched on a moment ago and still be downloading.
-      // Wait for it, so the part exists when it is highlighted.
-      try {
-        await viewer.setSystemVisible(part.system, true);
-      } catch {
-        return; // setSystem reports the failed download.
+    for (const system of new Set(ids.map((partId) => parts.get(partId)!.system))) {
+      if (!visible[system]) {
+        await setSystem(system, true);
+      } else {
+        // The system may have been switched on a moment ago and still be downloading.
+        // Wait for it, so the part exists when it is highlighted.
+        try {
+          await viewer.setSystemVisible(system, true);
+        } catch {
+          return; // setSystem reports the failed download.
+        }
       }
+      // Skip if the system went off again, or a later choice overtook this one.
+      if (run !== revealRun || !visible[system]) return;
     }
-    // Skip if the system went off again, or a later choice overtook this one.
-    if (run !== revealRun || !visible[part.system]) return;
-    if (hidden[id]) setPartsVisible([id], true);
-    select(id);
-    viewer.focus(id);
+    const off = ids.filter((partId) => hidden[partId]);
+    if (off.length) setPartsVisible(off, true);
+    select(id, ids.slice(1));
+    viewer.focus(ids);
+  }
+
+  /** What the game and the tours may do to the body. */
+  const playApi: PlayApi = {
+    // Nothing a game or tour still has under way may change the body once it has ended.
+    show: async (ids) => {
+      if (play) await reveal(ids[0], ids.slice(1));
+    },
+    clear: () => {
+      revealRun++;
+      select(null);
+    },
+    unhide: (ids) => {
+      const off = ids.filter((id) => hidden[id]);
+      if (off.length) setPartsVisible(off, true);
+    },
+    setSystem: async (id, on) => {
+      if (play && id in visible && visible[id] !== on) await setSystem(id, on);
+    },
+    setFocusMode,
+    resetView: () => viewer?.resetView(),
+  };
+
+  function startPlay(mode: PlayMode) {
+    playMenuOpen = false;
+    beforePlay ??= { visible: { ...visible }, hidden: { ...hidden }, focusMode };
+    // Whatever was selected, or still on its way, belongs to what came before.
+    revealRun++;
+    select(null);
+    listId = null;
+    play = mode;
+  }
+
+  /** End the game or tour and put the body back the way it was. */
+  function stopPlay() {
+    play = null;
+    revealRun++;
+    select(null);
+    if (!beforePlay) return;
+    setFocusMode(beforePlay.focusMode);
+    for (const [id, on] of Object.entries(beforePlay.visible)) {
+      if (visible[id] !== on) void setSystem(id as SystemId, on);
+    }
+    const hideAgain = Object.keys(beforePlay.hidden).filter((id) => beforePlay!.hidden[id] && !hidden[id]);
+    if (hideAgain.length) setPartsVisible(hideAgain, false);
+    viewer?.resetView();
+    beforePlay = null;
+  }
+
+  /** A tap on the body. The game judges it; a tour ignores it. */
+  function onPick(id: string | null) {
+    if (!play) select(id);
+    else if (play.kind === 'game') playBar?.pick(id);
   }
 
   /** Hide or show single parts of a system that stays switched on. */
@@ -139,7 +245,9 @@
     document.documentElement.lang = i18n.locale;
     const darkQuery = window.matchMedia('(prefers-color-scheme: dark)');
     viewer = new Viewer(canvas, darkQuery.matches);
-    viewer.onPick = select;
+    viewer.onPick = onPick;
+    viewer.setFocusMode(focusMode);
+    window.addEventListener('hashchange', openLinkedPart);
     const onScheme = (event: MediaQueryListEvent) => viewer?.setDark(event.matches);
     darkQuery.addEventListener('change', onScheme);
     void start();
@@ -152,10 +260,13 @@
       setSystem,
       setPartsVisible,
       openList,
+      setFocusMode,
+      startPlay,
     };
 
     return () => {
       darkQuery.removeEventListener('change', onScheme);
+      window.removeEventListener('hashchange', openLinkedPart);
       viewer?.dispose();
     };
   });
@@ -189,13 +300,38 @@
     />
   {/if}
 
-  {#if selected}
+  {#if play}
+    {#key play}
+      <PlayBar bind:this={playBar} mode={play} {parts} api={playApi} onclose={stopPlay} />
+    {/key}
+  {:else if selected}
     {#key selected.id}
-      <PartCard part={selected} onfocus={() => viewer?.focus(selected.id)} onclose={() => select(null)} />
+      <PartCard
+        part={selected}
+        {focusMode}
+        onfocus={() => viewer?.focus(selected.id)}
+        onfocusmode={setFocusMode}
+        onshare={share}
+        onclose={() => select(null)}
+      />
     {/key}
   {/if}
 
+  {#if playMenuOpen}
+    <PlayMenu onchoose={startPlay} onclose={() => (playMenuOpen = false)} />
+  {/if}
+
   <div class="controls surface">
+    <button
+      class="icon-button"
+      aria-label={t('play')}
+      title={t('play')}
+      aria-haspopup="menu"
+      aria-expanded={playMenuOpen}
+      onclick={() => (playMenuOpen = !playMenuOpen)}
+    >
+      <IconTarget size={22} stroke={1.6} />
+    </button>
     <button class="icon-button" aria-label={t('resetView')} title={t('resetView')} onclick={() => viewer?.resetView()}>
       <IconFocusCentered size={22} stroke={1.6} />
     </button>

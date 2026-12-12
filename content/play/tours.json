@@ -1,0 +1,39 @@
+[
+  {
+    "id": "food",
+    "title": { "de": "Der Weg des Essens", "en": "The path of food" },
+    "steps": [
+      { "part": "tongue", "de": "Im Mund zerkleinern die Zähne das Essen. Die Zunge schiebt es nach hinten zum Schlucken.", "en": "In the mouth the teeth chop up the food. The tongue pushes it to the back to be swallowed." },
+      { "part": "oesophagus", "de": "Die Speiseröhre ist ein Schlauch aus Muskeln. Sie drückt das Essen in wenigen Sekunden hinunter in den Magen.", "en": "The oesophagus is a tube made of muscle. It squeezes the food down into the stomach within a few seconds." },
+      { "part": "stomach", "de": "Im Magen wird das Essen mit Magensaft vermischt und zu einem Brei geknetet.", "en": "In the stomach the food is mixed with stomach juice and kneaded into a mush." },
+      { "part": "duodenum", "de": "Im Zwölffingerdarm, dem ersten Stück des Dünndarms, kommen Verdauungssaft aus der Bauchspeicheldrüse und Galle aus der Leber dazu.", "en": "In the duodenum, the first stretch of the small intestine, digestive juice from the pancreas and bile from the liver are added." },
+      { "part": "jejunum-and-ileum", "with": ["duodenum"], "name": { "de": "Dünndarm", "en": "Small intestine" }, "de": "Der Dünndarm ist mehrere Meter lang. Hier gehen die Nährstoffe aus dem Essen ins Blut über.", "en": "The small intestine is several metres long. Here the nutrients from the food pass into the blood." },
+      { "part": "ascending-colon", "with": ["transverse-colon", "descending-colon", "sigmoid-colon"], "name": { "de": "Dickdarm", "en": "Large intestine" }, "de": "Im Dickdarm wird dem Rest das Wasser entzogen. Was übrig bleibt, wird zu Stuhl.", "en": "In the large intestine water is drawn out of what is left. The remainder becomes stool." },
+      { "part": "sigmoid-colon", "de": "Das ist die letzte Schleife vor dem Mastdarm, dem Ende des Dickdarms. Dort sammelt sich der Stuhl, bis er beim Gang zur Toilette nach draußen gelangt.", "en": "This is the last bend before the rectum, the end of the large intestine. Stool collects there until it leaves the body on the toilet." }
+    ]
+  },
+  {
+    "id": "air",
+    "title": { "de": "Der Weg der Luft", "en": "The path of air" },
+    "steps": [
+      { "part": "mucosa-of-nasal-cavity", "name": { "de": "Nase", "en": "Nose" }, "de": "Die Luft strömt durch die Nase. Dort wird sie angewärmt, angefeuchtet und von Staub gereinigt.", "en": "Air flows in through the nose. There it is warmed, moistened and cleaned of dust." },
+      { "part": "epiglottis", "de": "Beim Schlucken legt sich der Kehldeckel über den Eingang zur Luftröhre, damit kein Essen hineingerät.", "en": "When we swallow, the epiglottis folds over the entrance to the windpipe so that no food gets in." },
+      { "part": "trachea", "de": "Durch die Luftröhre strömt die Luft in den Brustkorb. Spangen aus Knorpel halten sie offen.", "en": "Air flows through the windpipe into the chest. C-shaped clasps of cartilage keep it open." },
+      { "part": "right-main-bronchus", "with": ["left-main-bronchus"], "name": { "de": "Hauptbronchien", "en": "Main bronchi" }, "de": "Die Luftröhre teilt sich in zwei Hauptbronchien, einen für jede Lunge. Sie verzweigen sich immer feiner, wie ein Baum.", "en": "The windpipe divides into two main bronchi, one for each lung. They branch out finer and finer, like a tree." },
+      { "part": "superior-lobe-of-right-lung", "with": ["middle-lobe-of-right-lung", "inferior-lobe-of-right-lung", "superior-lobe-of-left-lung", "inferior-lobe-of-left-lung"], "name": { "de": "Lunge", "en": "Lungs" }, "de": "In der Lunge enden die feinsten Äste in winzigen Lungenbläschen. Dort geht Sauerstoff ins Blut über, und Kohlendioxid wird abgegeben.", "en": "In the lungs the finest branches end in tiny air sacs. There oxygen passes into the blood and carbon dioxide is given off." },
+      { "part": "diaphragm", "de": "Das Zwerchfell ist der wichtigste Atemmuskel. Zieht es sich zusammen, strömt Luft in die Lunge.", "en": "The diaphragm is the most important breathing muscle. When it tightens, air flows into the lungs." }
+    ]
+  },
+  {
+    "id": "blood",
+    "title": { "de": "Der Weg des Blutes", "en": "The path of blood" },
+    "steps": [
+      { "part": "right-atrium", "de": "Sauerstoffarmes Blut aus dem Körper kommt im rechten Vorhof an.", "en": "Blood from the body, low in oxygen, arrives in the right atrium." },
+      { "part": "right-ventricle", "de": "Die rechte Herzkammer pumpt es in Richtung Lunge.", "en": "The right ventricle pumps it towards the lungs." },
+      { "part": "pulmonary-trunk", "with": ["left-pulmonary-artery", "right-pulmonary-artery"], "de": "Durch den Lungenstamm und die Lungenarterien fließt das Blut in beide Lungen und nimmt dort Sauerstoff auf.", "en": "Through the pulmonary trunk and the pulmonary arteries the blood flows into both lungs and takes up oxygen there." },
+      { "part": "left-atrium", "with": ["left-superior-pulmonary-vein", "left-inferior-pulmonary-vein", "right-superior-pulmonary-vein", "right-inferior-pulmonary-vein"], "de": "Über die Lungenvenen kommt das sauerstoffreiche Blut im linken Vorhof an.", "en": "Through the pulmonary veins the oxygen-rich blood arrives in the left atrium." },
+      { "part": "left-ventricle", "de": "Die linke Herzkammer ist die kräftigste. Sie pumpt das Blut in den ganzen Körper.", "en": "The left ventricle is the strongest chamber. It pumps the blood to the whole body." },
+      { "part": "aortic-arch", "with": ["ascending-aorta", "thoracic-aorta", "abdominal-aorta"], "name": { "de": "Aorta", "en": "Aorta" }, "de": "Die Aorta ist die größte Schlagader. Von ihr zweigen die Arterien zu Kopf, Armen, Bauch und Beinen ab.", "en": "The aorta is the largest artery. From it the arteries branch off to the head, arms, belly and legs." }
+    ]
+  }
+]

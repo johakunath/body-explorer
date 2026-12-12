@@ -3,15 +3,21 @@ import {
   Box3,
   type BufferGeometry,
   Group,
+  type Intersection,
   Matrix4,
-  type Mesh,
+  Mesh,
   MeshStandardMaterial,
   type Object3D,
   type Raycaster,
+  Sphere,
+  Vector3,
 } from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import type { Catalogue, ModelFile, Part, SystemId } from '../data/catalogue';
+
+/** How much of the body stays visible around a part in focus. */
+const GHOST_OPACITY = 0.07;
 
 interface PartHandle {
   part: Part;
@@ -19,7 +25,14 @@ interface PartHandle {
   instanceId: number;
   geometry: BufferGeometry;
   matrix: Matrix4;
+  /** Encloses the part, in metres; a ray that misses it cannot hit the part. */
+  sphere: Sphere;
+  /** Part of a see-through shell (the skin), which is never picked. */
+  shell: boolean;
 }
+
+/** Slack around a part's bounding sphere; the catalogue rounds positions to a tenth of a millimetre. */
+const SPHERE_MARGIN = 0.002;
 
 /**
  * The whole body as a handful of draw calls.
@@ -48,6 +61,19 @@ export class BodyModel {
     // The shell must never hide what is inside it.
     depthWrite: false,
   });
+  /** Stand-in for `material` while one part is in focus: the rest of the body fades to a faint outline. */
+  private readonly ghostMaterial = new MeshStandardMaterial({
+    vertexColors: true,
+    roughness: 0.8,
+    metalness: 0,
+    transparent: true,
+    opacity: GHOST_OPACITY,
+    depthWrite: false,
+  });
+  private ghost = false;
+  /** Stands in for one part at a time while picking. */
+  private readonly probe = new Mesh(undefined, this.material);
+  private readonly probePoint = new Vector3();
   private readonly loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
   private readonly visibleSystems = new Set<SystemId>();
   /** Parts the user has hidden one by one; they stay hidden while their system is shown. */
@@ -164,7 +190,7 @@ export class BodyModel {
       indexCount += mesh.geometry.index ? mesh.geometry.index.count : 0;
     }
 
-    const batch = new BatchedMesh(meshes.length, vertexCount, indexCount, file.shell ? this.shellMaterial : this.material);
+    const batch = new BatchedMesh(meshes.length, vertexCount, indexCount, file.shell ? this.shellMaterial : this.bodyMaterial());
     // Nothing here needs back-to-front order, so the per-frame depth sort would be wasted work.
     batch.sortObjects = false;
     const ids: string[] = [];
@@ -179,7 +205,15 @@ export class BodyModel {
       batch.setMatrixAt(instanceId, matrix);
       batch.setVisibleAt(instanceId, this.shouldShow(part));
       ids[instanceId] = part.id;
-      this.handles.set(part.id, { part, batch, instanceId, geometry: mesh.geometry, matrix });
+      this.handles.set(part.id, {
+        part,
+        batch,
+        instanceId,
+        geometry: mesh.geometry,
+        matrix,
+        sphere: new Sphere(new Vector3(...part.center), part.radius + SPHERE_MARGIN),
+        shell: file.shell,
+      });
     }
 
     this.byInstance.set(batch, ids);
@@ -207,6 +241,17 @@ export class BodyModel {
     }
   }
 
+  /** Fade every part to a faint outline (true) or draw the body solid again (false). */
+  setGhost(ghost: boolean): void {
+    if (ghost === this.ghost) return;
+    this.ghost = ghost;
+    for (const batch of this.pickable) batch.material = this.bodyMaterial();
+  }
+
+  private bodyMaterial(): MeshStandardMaterial {
+    return this.ghost ? this.ghostMaterial : this.material;
+  }
+
   private shouldShow(part: Part): boolean {
     return this.visibleSystems.has(part.system) && !this.hiddenParts.has(part.id);
   }
@@ -222,12 +267,43 @@ export class BodyModel {
     return handle ? { geometry: handle.geometry, matrix: handle.matrix } : null;
   }
 
-  /** Id of the nearest visible part under the ray, or null. */
+  /**
+   * Id of the nearest visible part under the ray, or null.
+   *
+   * Only the nearest hit matters, so the parts are tried front to back by
+   * their bounding spheres and the search stops once no remaining sphere
+   * starts in front of the best hit. A tap then tests the triangles of a
+   * few parts instead of every part along the ray.
+   */
   pick(raycaster: Raycaster): string | null {
-    const hits = raycaster.intersectObjects(this.pickable, false);
-    const hit = hits[0];
-    if (!hit || hit.batchId === undefined) return null;
-    return this.byInstance.get(hit.object as BatchedMesh)?.[hit.batchId] ?? null;
+    const ray = raycaster.ray;
+    const candidates: { handle: PartHandle; entry: number }[] = [];
+    for (const handle of this.handles.values()) {
+      if (handle.shell || !this.shouldShow(handle.part)) continue;
+      const inside = handle.sphere.containsPoint(ray.origin);
+      const point = inside ? null : ray.intersectSphere(handle.sphere, this.probePoint);
+      if (!inside && !point) continue;
+      candidates.push({ handle, entry: point ? point.distanceTo(ray.origin) : 0 });
+    }
+    candidates.sort((a, b) => a.entry - b.entry);
+
+    let nearest: string | null = null;
+    let distance = Infinity;
+    const hits: Intersection[] = [];
+    for (const { handle, entry } of candidates) {
+      if (entry > distance) break;
+      this.probe.geometry = handle.geometry;
+      this.probe.matrixWorld.copy(handle.matrix);
+      hits.length = 0;
+      this.probe.raycast(raycaster, hits);
+      for (const hit of hits) {
+        if (hit.distance < distance) {
+          distance = hit.distance;
+          nearest = handle.part.id;
+        }
+      }
+    }
+    return nearest;
   }
 
   dispose(): void {
@@ -235,5 +311,6 @@ export class BodyModel {
     this.clear();
     this.material.dispose();
     this.shellMaterial.dispose();
+    this.ghostMaterial.dispose();
   }
 }

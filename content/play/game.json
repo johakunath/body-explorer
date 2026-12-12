@@ -1,0 +1,18 @@
+[
+  { "name": { "de": "Herz", "en": "Heart" }, "question": { "de": "Wo ist das Herz?", "en": "Where is the heart?" }, "ids": ["left-ventricle", "right-ventricle", "left-atrium", "right-atrium"], "without": ["skeleton"] },
+  { "name": { "de": "Lunge", "en": "Lungs" }, "question": { "de": "Wo ist die Lunge?", "en": "Where are the lungs?" }, "ids": ["superior-lobe-of-left-lung", "inferior-lobe-of-left-lung", "superior-lobe-of-right-lung", "middle-lobe-of-right-lung", "inferior-lobe-of-right-lung"], "without": ["skeleton"] },
+  { "name": { "de": "Leber", "en": "Liver" }, "question": { "de": "Wo ist die Leber?", "en": "Where is the liver?" }, "ids": ["liver"], "without": ["skeleton"] },
+  { "name": { "de": "Magen", "en": "Stomach" }, "question": { "de": "Wo ist der Magen?", "en": "Where is the stomach?" }, "ids": ["stomach"], "without": ["skeleton"] },
+  { "name": { "de": "Dünndarm", "en": "Small intestine" }, "question": { "de": "Wo ist der Dünndarm?", "en": "Where is the small intestine?" }, "ids": ["jejunum-and-ileum", "duodenum"], "without": ["skeleton"] },
+  { "name": { "de": "Dickdarm", "en": "Large intestine" }, "question": { "de": "Wo ist der Dickdarm?", "en": "Where is the large intestine?" }, "ids": ["ascending-colon", "transverse-colon", "descending-colon", "sigmoid-colon", "vermiform-appendix"], "without": ["skeleton"] },
+  { "name": { "de": "Niere", "en": "Kidney" }, "question": { "de": "Wo ist eine Niere?", "en": "Where is a kidney?" }, "ids": ["kidney-l", "kidney-r"], "without": ["skeleton"] },
+  { "name": { "de": "Harnblase", "en": "Bladder" }, "question": { "de": "Wo ist die Harnblase?", "en": "Where is the bladder?" }, "ids": ["urinary-bladder"], "without": ["skeleton"] },
+  { "name": { "de": "Milz", "en": "Spleen" }, "question": { "de": "Wo ist die Milz?", "en": "Where is the spleen?" }, "ids": ["spleen"], "without": ["skeleton"] },
+  { "name": { "de": "Luftröhre", "en": "Windpipe" }, "question": { "de": "Wo ist die Luftröhre?", "en": "Where is the windpipe?" }, "ids": ["trachea"], "without": ["skeleton"] },
+  { "name": { "de": "Oberschenkelknochen", "en": "Thigh bone" }, "question": { "de": "Wo ist ein Oberschenkelknochen?", "en": "Where is a thigh bone?" }, "ids": ["femur-l", "femur-r"] },
+  { "name": { "de": "Kniescheibe", "en": "Kneecap" }, "question": { "de": "Wo ist eine Kniescheibe?", "en": "Where is a kneecap?" }, "ids": ["patella-l", "patella-r"] },
+  { "name": { "de": "Unterkiefer", "en": "Lower jaw" }, "question": { "de": "Wo ist der Unterkiefer?", "en": "Where is the lower jaw?" }, "ids": ["mandible"] },
+  { "name": { "de": "Schlüsselbein", "en": "Collarbone" }, "question": { "de": "Wo ist ein Schlüsselbein?", "en": "Where is a collarbone?" }, "ids": ["clavicle-l", "clavicle-r"] },
+  { "name": { "de": "Schulterblatt", "en": "Shoulder blade" }, "question": { "de": "Wo ist ein Schulterblatt?", "en": "Where is a shoulder blade?" }, "ids": ["scapula-l", "scapula-r"] },
+  { "name": { "de": "Schienbein", "en": "Shin bone" }, "question": { "de": "Wo ist ein Schienbein?", "en": "Where is a shin bone?" }, "ids": ["tibia-l", "tibia-r"] }
+]
