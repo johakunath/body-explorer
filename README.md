@@ -62,6 +62,8 @@ content/review/      generated lists for reviewing the content
 pipeline/            model pipeline (Blender script, optimiser, configuration)
 public/models/       shipped models and the part catalogue
 tests/               unit tests and browser smoke tests
+AGENTS.md            map and rules for AI coding tools
+HANDOVER.md          current status and backlog
 ```
 
 ## Run it locally
@@ -114,4 +116,4 @@ Body Explorer is for learning. It is not a medical device and does not replace m
 
 ## Built with AI
 
-This project is written with [Claude Code](https://claude.com/claude-code): the model research, the Blender pipeline, the app and the tests. Direction, design choices and review of the medical content stay with a human. [HANDOVER.md](HANDOVER.md) records the state after each phase.
+This project is written with [Claude Code](https://claude.com/claude-code): the model research, the Blender pipeline, the app and the tests. Direction, design choices and review of the medical content stay with a human. [HANDOVER.md](HANDOVER.md) records the state after each phase, and [AGENTS.md](AGENTS.md) is the short guide every AI tool reads first.

@@ -1,0 +1,111 @@
+# Agent guide
+
+For any AI coding tool (Claude Code, Codex, Cursor, Copilot, …). Read this
+first; it replaces exploring the repo. Current status and backlog:
+[HANDOVER.md](HANDOVER.md). Project intro: [README.md](README.md).
+
+Body Explorer is a 3D atlas of the human body for families: a static web app
+(Svelte 5, three.js, Vite, PWA) plus an offline model pipeline (Blender,
+glTF-Transform). No backend, no secrets, no environment variables.
+
+## Commands
+
+| Command | What it does | Cost |
+| --- | --- | --- |
+| `npm run check` | Type check (svelte-check) | light |
+| `npm test` | Unit tests (vitest, `tests/*.test.ts`) | light |
+| `npm run build` | Production build into `dist/` | light |
+| `npm run test:e2e` | Playwright against the build; run `npm run build` first | heavy |
+| `npm run screenshot` | README screenshots from the build | heavy |
+| `npm run models` | Fetch source, Blender export, optimise | very heavy |
+| `npm run parts -- <text>` | Look up parts in the catalogue | light |
+
+Run heavy jobs one at a time. CI (`.github/workflows/ci.yml`) runs check, unit
+tests and build, and deploys `main` to GitHub Pages. It does not run the
+browser tests: run them locally before a pull request that touches `src/`.
+
+## Do not read these files
+
+They are large, generated or binary. Reading or grepping them wastes context.
+`.ignore` already keeps them out of ripgrep results.
+
+| File | Size | Use instead |
+| --- | --- | --- |
+| `public/models/parts.json` | 566 kB, one line | `npm run parts -- milz`; shape is in `src/lib/data/catalogue.ts` |
+| `content/review/names.csv` | 112 kB, generated | `npm run parts`; never edit by hand |
+| `content/names/curated.json` | 36 kB | grep for one name: `"English name": { "de": "…" }` |
+| `package-lock.json` | 273 kB | `npm ls <package>` |
+| `public/models/*.glb`, `docs/screenshots/*.png` | binary | – |
+| `.cache/`, `dist/`, `node_modules/` | not in git | – |
+
+## Where things are
+
+| To change… | Open |
+| --- | --- |
+| App state, wiring between panels and viewer | `src/App.svelte` |
+| Camera, lights, tap handling, highlight, fly-to | `src/lib/viewer/Viewer.ts` |
+| Model loading, show/hide, picking (BatchedMesh) | `src/lib/viewer/BodyModel.ts` |
+| System buttons / list of parts / part card / search field / about | `src/lib/ui/SystemRail.svelte`, `PartList.svelte`, `PartCard.svelte`, `SearchBox.svelte`, `AboutSheet.svelte` |
+| Interface texts (German and English) | `src/lib/i18n.svelte.ts` |
+| Which name a part shows | `src/lib/data/names.ts` |
+| Search ranking and umlaut folding | `src/lib/search.ts` |
+| System order, labels, icons, visible at start | `src/lib/data/systems.ts` |
+| Colours and shared look of the panels | `src/app.css` (each component has its own `<style>`) |
+| A German name | `content/names/curated.json`, then `npm run models:optimize` |
+| What is exported from the source file | `pipeline/config/export.json` |
+| Part → system, merges, renames, triangle budget | `pipeline/config/systems.json` |
+| Part colours | `pipeline/config/palette.json` |
+| Offline caching, manifest | `vite.config.ts` |
+
+Data flow: `pipeline/fetch-source.mjs` → `pipeline/run-blender.mjs`
+(+ `pipeline/blender/export_systems.py`) → `.cache/raw/` →
+`pipeline/optimize.mjs` → `public/models/*.glb` + `parts.json` +
+`content/review/names.csv`. The app fetches `parts.json`, then the `.glb`
+files of the systems that start visible; the rest load on first use.
+
+## Rules
+
+- Medical content must be correct. German names are shown only from
+  `content/names/curated.json`; never generate or harvest them unreviewed.
+- Models are CC BY-SA 4.0 with upstream credits in `public/models/LICENSE.md`.
+  Do not add geometry with a non-commercial or unclear licence. A new source
+  needs a credit there, in the README and in the About sheet.
+- Public portfolio repository: no personal data in code, docs or commits.
+- Interface is German first, English second. Every string needs both.
+- Rendering is on demand: after changing the scene set `dirty = true` in
+  `Viewer`; do not add a permanent render loop without a switch.
+- One `BatchedMesh` per model file; colours live in vertices. Per-part
+  materials or meshes would multiply draw calls.
+- `HANDOVER.md` is read by a non-programmer: plain language, no terminal
+  steps, a test that can be done on a tablet. Update it at the end of a phase
+  and move the previous phase to `docs/phase-log.md`.
+
+## Recipes
+
+**Add or change a body system.** Three places must agree: the `SystemId`
+union in `src/lib/data/catalogue.ts`, the entry in `src/lib/data/systems.ts`,
+and the `rules` in `pipeline/config/systems.json`. Then rebuild the models and
+update `SYSTEM_COUNT` in `tests/e2e/smoke.spec.ts`.
+
+**Rebuild one model file.** `node pipeline/run-blender.mjs muscles`, then
+`node pipeline/optimize.mjs` without arguments (only a full run rewrites
+`parts.json` and the review list). Commit the changed files in
+`public/models/` and `content/review/`.
+
+**Drive the app from a test or script.** `window.bodyExplorer` exposes
+`viewer`, `select`, `reveal`, `setSystem`, `setPartsVisible`, `openList`
+(set in `src/App.svelte`). Browser tests need software WebGL; the flags are in
+`playwright.config.ts`.
+
+## Pipeline facts
+
+- Source: Z-Anatomy, pinned commit and checksums in
+  `pipeline/config/export.json`. The `.blend` embeds a script, so Blender is
+  always started with `--disable-autoexec` (`run-blender.mjs` does this).
+- Blender is found via the `BLENDER` environment variable, then the default
+  install folder, then `PATH`.
+- Source object names: `.l` / `.r` are body sides; `.j`, `.i`, `.t`, `.s`,
+  `.g` are labels and group headings; `.o*` / `.e*` are muscle origins and
+  insertions. Part ids are derived by `partId()` in `pipeline/lib/naming.mjs`
+  (`Femur.l` → `femur-l`).
+- Raw Blender exports live in `.cache/raw/` (not in git).

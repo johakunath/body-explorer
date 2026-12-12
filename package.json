@@ -21,6 +21,7 @@
     "models:optimize": "node pipeline/optimize.mjs",
     "models": "npm run models:fetch && npm run models:export && npm run models:optimize",
     "screenshot": "node scripts/screenshot.mjs",
+    "parts": "node scripts/find-part.mjs",
     "test:e2e": "playwright test"
   },
   "dependencies": {
