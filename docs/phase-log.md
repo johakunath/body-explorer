@@ -4,6 +4,35 @@ Notes from finished phases, moved here from [HANDOVER.md](../HANDOVER.md) so
 the handover stays short. Newest first. The gaps that are still open are kept in
 the handover.
 
+## Phase 2b – Organ lists and zoom (2026-12-09)
+
+**State:** done and merged ([pull request 3](https://github.com/johakunath/body-explorer/pull/3)); live on GitHub Pages.
+
+### What exists
+
+- Every system button has a small arrow that opens the list of its parts
+  (the system is switched on if it was off). Left and right share one row.
+  - Tap a name: the camera flies to the part; tap a pair again for the other side.
+  - Tap the eye: that part is hidden or shown, the rest of the system stays.
+  - The eye in the header hides or shows everything in the list, so "only the
+    stomach" is: hide all, tap "Magen".
+  - Hidden parts stay hidden while the system is switched off and on; finding
+    a hidden part through the search shows it again.
+- Mouse wheel and two-finger pinch now zoom towards the pointer or the spot
+  between the fingers instead of the centre of the view. Moving the view
+  without turning it: drag with two fingers, or with the right mouse button.
+- Checks: type check, 21 unit tests, 17 browser tests.
+
+### Test on the tablet
+
+1. Tap the arrow next to "Verdauung". A list of 26 organs replaces the buttons.
+2. Tap the eye next to "Leber": the liver disappears, the stomach behind it
+   shows. Tap the eye again.
+3. Tap the eye at the top of the list (everything goes), then tap "Magen".
+4. Tap the arrow at the top left to get the buttons back.
+5. Pinch with two fingers over a hand: the view should close in on the hand,
+   not on the belly.
+
 ## Phase 2 – Atlas (2026-12-09)
 
 **State:** done and merged ([pull request 2](https://github.com/johakunath/body-explorer/pull/2)); live on GitHub Pages.

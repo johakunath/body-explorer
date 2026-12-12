@@ -46,6 +46,9 @@ They are large, generated or binary. Reading or grepping them wastes context.
 | Camera, lights, tap handling, highlight, fly-to | `src/lib/viewer/Viewer.ts` |
 | Model loading, show/hide, picking (BatchedMesh) | `src/lib/viewer/BodyModel.ts` |
 | System buttons / list of parts / part card / search field / about | `src/lib/ui/SystemRail.svelte`, `PartList.svelte`, `PartCard.svelte`, `SearchBox.svelte`, `AboutSheet.svelte` |
+| Game and tour panel, and the menu that starts them | `src/lib/ui/PlayBar.svelte`, `PlayMenu.svelte` |
+| Texts of the tours and the game (medical content) | `content/play/tours.json`, `content/play/game.json`; types in `src/lib/data/play.ts` |
+| Links to a part (`#spleen`, `#milz`) | `src/lib/data/partLinks.ts` |
 | Interface texts (German and English) | `src/lib/i18n.svelte.ts` |
 | Which name a part shows | `src/lib/data/names.ts` |
 | Search ranking and umlaut folding | `src/lib/search.ts` |
@@ -75,7 +78,11 @@ files of the systems that start visible; the rest load on first use.
 - Rendering is on demand: after changing the scene set `dirty = true` in
   `Viewer`; do not add a permanent render loop without a switch.
 - One `BatchedMesh` per model file; colours live in vertices. Per-part
-  materials or meshes would multiply draw calls.
+  materials or meshes would multiply draw calls. Focus mode swaps the one
+  shared material for a faint one and draws only the selection separately.
+- A game or tour (`play` in `App.svelte`) may switch systems and focus mode;
+  `stopPlay()` puts back what it found. Part ids in `content/play/` are
+  checked against the catalogue by `tests/play.test.ts`.
 - `HANDOVER.md` is read by a non-programmer: plain language, no terminal
   steps, a test that can be done on a tablet. Update it at the end of a phase
   and move the previous phase to `docs/phase-log.md`.
@@ -93,8 +100,8 @@ update `SYSTEM_COUNT` in `tests/e2e/smoke.spec.ts`.
 `public/models/` and `content/review/`.
 
 **Drive the app from a test or script.** `window.bodyExplorer` exposes
-`viewer`, `select`, `reveal`, `setSystem`, `setPartsVisible`, `openList`
-(set in `src/App.svelte`). Browser tests need software WebGL; the flags are in
+`viewer`, `select`, `reveal`, `setSystem`, `setPartsVisible`, `openList`,
+`setFocusMode`, `startPlay` (set in `src/App.svelte`). Browser tests need software WebGL; the flags are in
 `playwright.config.ts`.
 
 ## Pipeline facts

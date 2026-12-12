@@ -7,41 +7,59 @@ Short status notes, updated at the end of every phase. Finished phases are in
 ## Now (2026-12-12)
 
 - Phases 1, 2 and 2b are done, merged and live at
-  https://johakunath.github.io/body-explorer/
+  https://johakunath.github.io/body-explorer/ ; phase 2c is in review.
 - Twelve systems, 2,436 parts, nine model files (17 MB, about 1.9 million
   triangles).
 - Next: phase 3, content and voice (see the end of this page).
 
-## Phase 2b – Organ lists and zoom (2026-12-09)
+## Phase 2c – Isolate, links, tours and a game (2026-12-12)
 
-**State:** done and merged ([pull request 3](https://github.com/johakunath/body-explorer/pull/3)); live on GitHub Pages.
+**State:** built and tested; in review as a pull request on the branch
+`ai-readiness`. Live once it is merged.
 
 ### What exists
 
-- Every system button has a small arrow that opens the list of its parts
-  (the system is switched on if it was off). Left and right share one row.
-  - Tap a name: the camera flies to the part; tap a pair again for the other side.
-  - Tap the eye: that part is hidden or shown, the rest of the system stays.
-  - The eye in the header hides or shows everything in the list, so "only the
-    stomach" is: hide all, tap "Magen".
-  - Hidden parts stay hidden while the system is switched off and on; finding
-    a hidden part through the search shows it again.
-- Mouse wheel and two-finger pinch now zoom towards the pointer or the spot
-  between the fingers instead of the centre of the view. Moving the view
-  without turning it: drag with two fingers, or with the right mouse button.
-- Checks: type check, 21 unit tests, 17 browser tests.
+- **Freistellen.** The card of a part has a new button "Freistellen": the rest
+  of the body fades to a faint outline and the part shows in its own colours.
+  It stays on for the next parts until it is switched off.
+- **Links.** Every part has its own address, for example
+  https://johakunath.github.io/body-explorer/#milz – it opens straight on the
+  spleen. The share button in the card (next to the cross) sends the link or
+  copies it.
+- **Tours.** The new button at the bottom right (target icon) offers three
+  tours: the path of food, of air and of blood. Each step shows one part with
+  one or two sentences.
+- **Suchspiel.** Same button: "Wo ist die Leber?" A wrong tap says what was
+  tapped, "Zeig es mir" shows the answer. Bones are switched off while an
+  organ is asked for, and come back when the game ends.
+- Tapping a part is quicker with many systems on (roughly twice as fast in
+  the slow cases on the PC; not measured on the tablet).
+- Checks: type check, 28 unit tests, 22 browser tests. The browser tests now
+  also run automatically on GitHub for every pull request.
+- For AI tools: `AGENTS.md` is the short guide they read first.
+
+### Content to review
+
+- **`content/play/tours.json`**: 19 short texts in German and English.
+- **`content/play/game.json`**: 16 questions ("Wo ist der Dünndarm?").
+- The source has no rectum, so the food tour ends at the last stretch of the
+  large intestine and mentions the rectum only in the text.
 
 ### Test on the tablet
 
-1. Tap the arrow next to "Verdauung". A list of 26 organs replaces the buttons.
-2. Tap the eye next to "Leber": the liver disappears, the stomach behind it
-   shows. Tap the eye again.
-3. Tap the eye at the top of the list (everything goes), then tap "Magen".
-4. Tap the arrow at the top left to get the buttons back.
-5. Pinch with two fingers over a hand: the view should close in on the hand,
-   not on the belly.
+1. Tap the liver, then "Freistellen". The body fades, the liver stays. Tap
+   another organ: it takes over. Tap "Freistellen" again to switch it off.
+2. Tap the share button in the card and send the link to yourself. Open it:
+   the app should start on the same part.
+3. Tap the target button at the bottom right, then "Der Weg des Essens". Go
+   through with "Weiter" to the end and tap "Fertig".
+4. Same button, "Suchspiel". Tap a wrong part once, then the right one. Try
+   "Zeig es mir" in the next round. Close with the cross: the skeleton is back.
 
-### Backlog (asked for on 2026-12-09)
+Worth reporting back: whether the faded body is too faint or too strong,
+texts a child does not follow, questions that are too hard to tap.
+
+## Backlog (asked for on 2026-12-09)
 
 - **Moving organs.** Beating heart (atria and ventricles alternating) and
   breathing lungs: about half a session each, planned for phase 4. They need

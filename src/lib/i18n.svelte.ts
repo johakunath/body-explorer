@@ -23,6 +23,22 @@ const STRINGS = {
   back: { de: 'Zurück', en: 'Back' },
   resetView: { de: 'Ansicht zurücksetzen', en: 'Reset view' },
   showInBody: { de: 'Im Körper zeigen', en: 'Show in body' },
+  focusMode: { de: 'Freistellen', en: 'Isolate' },
+  share: { de: 'Link teilen', en: 'Share link' },
+  linkCopied: { de: 'Link kopiert', en: 'Link copied' },
+  play: { de: 'Spielen und entdecken', en: 'Play and explore' },
+  game: { de: 'Suchspiel', en: 'Find it' },
+  gameHint: { de: 'Tippe auf das gesuchte Körperteil.', en: 'Tap the part you are looking for.' },
+  gameRight: { de: 'Richtig!', en: 'Correct!' },
+  gameWrong: { de: 'Das ist: {name}. Versuch es noch einmal.', en: 'That is: {name}. Try again.' },
+  gameShown: { de: 'Hier ist es.', en: 'Here it is.' },
+  gameShow: { de: 'Zeig es mir', en: 'Show me' },
+  gameFound: { de: '{count} gefunden', en: '{count} found' },
+  tours: { de: 'Touren', en: 'Tours' },
+  next: { de: 'Weiter', en: 'Next' },
+  previous: { de: 'Zurück', en: 'Back' },
+  done: { de: 'Fertig', en: 'Done' },
+  stepOf: { de: '{step} von {total}', en: '{step} of {total}' },
   close: { de: 'Schließen', en: 'Close' },
   about: { de: 'Über Body Explorer', en: 'About Body Explorer' },
   switchLanguage: { de: 'Switch to English', en: 'Auf Deutsch umschalten' },
@@ -79,6 +95,9 @@ export function setLocale(locale: Locale): void {
   }
 }
 
-export function t(key: StringKey): string {
-  return STRINGS[key][i18n.locale];
+/** The string in the current language; `{name}` placeholders are filled from `values`. */
+export function t(key: StringKey, values: Record<string, string | number> = {}): string {
+  return STRINGS[key][i18n.locale].replace(/\{(\w+)\}/g, (match: string, name: string) =>
+    name in values ? String(values[name]) : match,
+  );
 }

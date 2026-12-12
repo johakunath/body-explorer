@@ -1,5 +1,7 @@
 <script lang="ts">
   import IconFocusCentered from '@tabler/icons-svelte/icons/focus-centered';
+  import IconShare from '@tabler/icons-svelte/icons/share';
+  import IconStackFront from '@tabler/icons-svelte/icons/stack-front';
   import IconX from '@tabler/icons-svelte/icons/x';
   import type { Part } from '../data/catalogue';
   import { partSubtitle, partTitle } from '../data/names';
@@ -8,11 +10,15 @@
 
   interface Props {
     part: Part;
+    /** The rest of the body is faded while a part is selected. */
+    focusMode: boolean;
     onfocus: () => void;
+    onfocusmode: (on: boolean) => void;
+    onshare: () => void;
     onclose: () => void;
   }
 
-  let { part, onfocus, onclose }: Props = $props();
+  let { part, focusMode, onfocus, onfocusmode, onshare, onclose }: Props = $props();
 
   const system = $derived(SYSTEM_BY_ID.get(part.system));
   const title = $derived(partTitle(part, i18n.locale));
@@ -30,15 +36,24 @@
         <p class="latin" lang="la">{latin}</p>
       {/if}
     </div>
+    <button class="icon-button close" aria-label={t('share')} title={t('share')} onclick={onshare}>
+      <IconShare size={20} stroke={1.6} />
+    </button>
     <button class="icon-button close" aria-label={t('close')} onclick={onclose}>
       <IconX size={20} stroke={1.8} />
     </button>
   </header>
   <p class="meta">{meta}</p>
-  <button class="action" onclick={onfocus}>
-    <IconFocusCentered size={20} stroke={1.6} />
-    {t('showInBody')}
-  </button>
+  <div class="actions">
+    <button class="action" onclick={onfocus}>
+      <IconFocusCentered size={20} stroke={1.6} />
+      {t('showInBody')}
+    </button>
+    <button class="action" class:on={focusMode} aria-pressed={focusMode} onclick={() => onfocusmode(!focusMode)}>
+      <IconStackFront size={20} stroke={1.6} />
+      {t('focusMode')}
+    </button>
+  </div>
 </aside>
 
 <style>
@@ -96,12 +111,23 @@
     align-items: center;
     gap: 8px;
     height: 44px;
-    margin: 10px 0 0 -10px;
     padding: 0 14px 0 10px;
     border-radius: 22px;
     font-size: 15px;
     color: var(--accent);
     transition: background-color 0.15s;
+  }
+
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    margin: 10px 0 0 -10px;
+  }
+
+  .action.on {
+    background: var(--fill-hover);
+    font-weight: 600;
   }
 
   .action:active {

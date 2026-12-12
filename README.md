@@ -1,6 +1,6 @@
 # Body Explorer
 
-An interactive 3D atlas of the human body for families. Turn the body, switch body systems on and off, tap any bone, muscle or organ to see what it is, or search for it by name. Every system opens into a list of its parts, which can be hidden one by one. It runs in the browser, installs like an app and works offline.
+An interactive 3D atlas of the human body for families. Turn the body, switch body systems on and off, tap any bone, muscle or organ to see what it is, or search for it by name. Every system opens into a list of its parts, which can be hidden one by one. A part can be isolated so the rest of the body fades, short tours follow food, air and blood through the body, and a "find it" game asks where the organs and bones are. It runs in the browser, installs like an app and works offline.
 
 **[Open the live demo](https://johakunath.github.io/body-explorer/)**
 
@@ -14,10 +14,15 @@ An interactive 3D atlas of the human body for families. Turn the body, switch bo
 | --- | --- | --- | --- |
 | ![Liver selected with the skeleton hidden](docs/screenshots/liver.png) | ![Translucent skin over skeleton and organs](docs/screenshots/skin.png) | ![Default view in dark mode](docs/screenshots/overview-dark.png) | ![Phone layout with the part card as a bottom sheet](docs/screenshots/phone.png) |
 
+| Isolate a part | Tours | Find it |
+| --- | --- | --- |
+| ![Spleen in its own colours, the rest of the body faded](docs/screenshots/focus.png) | ![Tour "The path of food" at the small intestine](docs/screenshots/tour.png) | ![The game asks where an organ is](docs/screenshots/game.png) |
+
 ## What it is for
 
 - **Learning with children.** A parent steers, a child watches the body rather than the interface.
 - **Looking things up.** "Where exactly is the spleen?" Type "Milz" and the camera flies to it.
+- **Sharing a view.** Every part has its own link: [`…/body-explorer/#milz`](https://johakunath.github.io/body-explorer/#milz) opens straight on the spleen.
 
 The interface is German first, English second, and deliberately quiet: the body fills the screen and a few controls float on top.
 
@@ -28,7 +33,7 @@ The project is built in phases. Phases 1 and 2 are done.
 | Phase | Scope | State |
 | --- | --- | --- |
 | 1 Foundation | Model pipeline, skeleton, organs and heart, tap to select, layers, offline install | Done |
-| 2 Atlas | Muscles, joints, all blood vessels, brain and nerves, lymph nodes, skin; search; German names; a list of parts per system | Done |
+| 2 Atlas | Muscles, joints, all blood vessels, brain and nerves, lymph nodes, skin; search; German names; a list of parts per system; isolate a part, links to parts, tours and a "find it" game | Done |
 | 3 Content and voice | Short explanations at two depths (children, adults), read aloud | Next |
 | 4 Polish | Performance pass, accessibility, demo GIF, a beating heart and breathing lungs | Planned |
 | 5 Cells | Zoom down to blood cells, immune cells, bacteria and viruses | Later |
@@ -58,6 +63,7 @@ src/                 the app
   lib/data/          part catalogue types, body systems, names
   lib/search.ts      name search
 content/names/       hand-checked German names
+content/play/        texts of the tours and the "find it" game
 content/review/      generated lists for reviewing the content
 pipeline/            model pipeline (Blender script, optimiser, configuration)
 public/models/       shipped models and the part catalogue

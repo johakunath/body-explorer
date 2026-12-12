@@ -1,9 +1,11 @@
 import {
+  Box3,
   CanvasTexture,
   Color,
   DirectionalLight,
   Mesh,
   MeshBasicMaterial,
+  MeshStandardMaterial,
   NeutralToneMapping,
   PerspectiveCamera,
   PlaneGeometry,
@@ -52,7 +54,19 @@ export class Viewer {
   private readonly resizeObserver: ResizeObserver;
   private readonly highlightSolid: MeshBasicMaterial;
   private readonly highlightGhost: MeshBasicMaterial;
+  /** Draws the selection in its own colours while the rest of the body is faded. */
+  private readonly focusMaterial = new MeshStandardMaterial({
+    vertexColors: true,
+    roughness: 0.62,
+    metalness: 0,
+    // Wins against the faded copy of the same part underneath.
+    polygonOffset: true,
+    polygonOffsetFactor: -1,
+    polygonOffsetUnits: -1,
+  });
   private highlight: Mesh[] = [];
+  private selection: string[] = [];
+  private focusMode = false;
   private parts = new Map<string, Part>();
   private readonly wanted = new Map<SystemId, boolean>();
   private shadow: Mesh | null = null;
@@ -165,17 +179,38 @@ export class Viewer {
     this.dirty = true;
   }
 
-  /** Highlight one part, or clear the highlight with null. */
-  select(id: string | null): void {
+  /**
+   * Highlight one part, or clear the highlight with null. `extra` parts are
+   * highlighted with it (the other chambers of the heart, the other lobes of a lung).
+   */
+  select(id: string | null, extra: string[] = []): void {
+    this.selection = id ? [id, ...extra] : [];
+    this.drawSelection();
+  }
+
+  /**
+   * Focus mode: while something is selected, the rest of the body fades to a
+   * faint outline and the selection is drawn in its own colours.
+   */
+  setFocusMode(on: boolean): void {
+    this.focusMode = on;
+    this.drawSelection();
+  }
+
+  private drawSelection(): void {
     for (const mesh of this.highlight) this.scene.remove(mesh);
     this.highlight = [];
-    const source = id ? this.model.geometryOf(id) : null;
-    if (source) {
-      for (const material of [this.highlightGhost, this.highlightSolid]) {
+    const faded = this.focusMode && this.selection.length > 0;
+    this.model.setGhost(faded);
+    const materials = faded ? [this.focusMaterial] : [this.highlightGhost, this.highlightSolid];
+    for (const id of this.selection) {
+      const source = this.model.geometryOf(id);
+      if (!source) continue;
+      for (const material of materials) {
         const mesh = new Mesh(source.geometry, material);
         mesh.matrixAutoUpdate = false;
         mesh.matrix.copy(source.matrix);
-        mesh.renderOrder = material === this.highlightGhost ? 1 : 2;
+        mesh.renderOrder = material === this.highlightSolid ? 2 : 1;
         this.scene.add(mesh);
         this.highlight.push(mesh);
       }
@@ -183,14 +218,22 @@ export class Viewer {
     this.dirty = true;
   }
 
-  /** Fly the camera to a part, keeping the current viewing direction. */
-  focus(id: string): void {
-    const part = this.parts.get(id);
-    if (!part) return;
-    const target = new Vector3(...part.center);
+  /** Fly the camera to a part, or to a group of parts, keeping the current viewing direction. */
+  focus(ids: string | string[]): void {
+    const parts = [ids].flat().flatMap((id) => this.parts.get(id) ?? []);
+    if (!parts.length) return;
+    const box = new Box3();
+    for (const part of parts) {
+      const center = new Vector3(...part.center);
+      box.expandByPoint(center.clone().subScalar(part.radius));
+      box.expandByPoint(center.addScalar(part.radius));
+    }
+    const target = box.getCenter(new Vector3());
+    const size = box.getSize(new Vector3());
+    const radius = Math.max(size.x, size.y, size.z) / 2;
     const direction = this.camera.position.clone().sub(this.controls.target).normalize();
     // Leave context around small parts instead of filling the screen with them.
-    const extent = Math.max(part.radius, 0.05) * 4.4;
+    const extent = Math.max(radius, 0.05) * 4.4;
     // On a narrow (portrait) screen the width is the tighter fit.
     const distance = Math.max(this.fitDistance(extent), this.fitDistance(extent * 0.8, true));
     this.flyTo(target.clone().addScaledVector(direction, distance), target);
@@ -209,6 +252,13 @@ export class Viewer {
     this.canvas.removeEventListener('pointercancel', this.onPointerCancel);
     this.controls.dispose();
     this.model.dispose();
+    for (const material of [this.highlightSolid, this.highlightGhost, this.focusMaterial]) material.dispose();
+    if (this.shadow) {
+      this.shadow.geometry.dispose();
+      (this.shadow.material as MeshBasicMaterial).map?.dispose();
+      (this.shadow.material as MeshBasicMaterial).dispose();
+    }
+    this.scene.environment?.dispose();
     this.renderer.dispose();
   }
 
