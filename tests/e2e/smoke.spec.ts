@@ -258,9 +258,11 @@ test.describe('without a service worker', () => {
       await new Promise((resolve) => setTimeout(resolve, 1500));
       await route.continue();
     });
+    // Listen first: on a slow machine the file can arrive before the second click is done.
+    const arrived = page.waitForResponse('**/models/female.glb');
     await page.getByRole('radio', { name: 'Frau' }).click();
     await page.getByRole('radio', { name: 'Mann' }).click();
-    await page.waitForResponse('**/models/female.glb');
+    await arrived;
     await page.waitForTimeout(300);
     await expect(page.getByRole('radio', { name: 'Mann' })).toHaveAttribute('aria-checked', 'true');
     expect(await partVisible(page, 'prostate')).toBe(true);
