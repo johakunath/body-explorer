@@ -258,9 +258,11 @@ test.describe('without a service worker', () => {
       await new Promise((resolve) => setTimeout(resolve, 1500));
       await route.continue();
     });
+    // Listen first: on a slow machine the file can arrive before the second click is done.
+    const arrived = page.waitForResponse('**/models/female.glb');
     await page.getByRole('radio', { name: 'Frau' }).click();
     await page.getByRole('radio', { name: 'Mann' }).click();
-    await page.waitForResponse('**/models/female.glb');
+    await arrived;
     await page.waitForTimeout(300);
     await expect(page.getByRole('radio', { name: 'Mann' })).toHaveAttribute('aria-checked', 'true');
     expect(await partVisible(page, 'prostate')).toBe(true);
@@ -481,4 +483,25 @@ test('the body cannot be changed during a game', async ({ page }) => {
   await page.getByRole('button', { name: 'Spielen und entdecken' }).click();
   await page.getByRole('menuitem', { name: 'Suchspiel' }).click();
   await expect(page.getByRole('radio', { name: 'Frau' })).toBeDisabled();
+});
+
+test('a part with a text shows the short one first and the longer one on request', async ({ page }) => {
+  await page.goto('/#liver');
+  const card = page.getByRole('complementary');
+  await expect(card).toContainText('Chemielabor');
+  await expect(card).not.toContainText('Glykogen');
+
+  await card.getByRole('button', { name: 'Mehr wissen' }).click();
+  await expect(card).toContainText('Glykogen');
+
+  // It stays unfolded for the next part, and parts without a text have no button.
+  await page.goto('/#spleen');
+  await expect(card.getByRole('heading')).toHaveText('Milz');
+  await expect(card).toContainText('Infektionen');
+  await card.getByRole('button', { name: 'Weniger' }).click();
+  await expect(card).not.toContainText('Infektionen');
+
+  await page.goto('/#atlas-c1');
+  await expect(card.getByRole('heading')).not.toHaveText('Milz');
+  await expect(card.getByRole('button', { name: 'Mehr wissen' })).toHaveCount(0);
 });

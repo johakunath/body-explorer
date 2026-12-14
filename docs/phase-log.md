@@ -4,6 +4,67 @@ Notes from finished phases, moved here from [HANDOVER.md](../HANDOVER.md) so
 the handover stays short. Newest first. The gaps that are still open are kept in
 the handover.
 
+## Phase 2d – The female body (2026-12-14)
+
+**State:** done and merged ([pull request 5](https://github.com/johakunath/body-explorer/pull/5)).
+
+### What exists
+
+- **Mann / Frau.** A switch under the search field shows the body of a man or
+  of a woman. The choice is remembered for the next visit. The place under
+  the search field was chosen by the user on 2026-12-14.
+- **What changes for the woman.** The pelvis is the wider female pelvis, and
+  under "Fortpflanzung" there are uterus (Gebärmutter), cervix
+  (Gebärmutterhals), both uterine tubes (Eileiter) and both ovaries
+  (Eierstöcke). Prostate, testes, penis and their vessels are gone.
+  Everything else is the same body as before.
+- **Search and links.** Typing "Gebärmutter" while the man is on screen
+  switches to the woman and flies to the uterus. A link such as
+  https://johakunath.github.io/body-explorer/#eierstock does the same.
+- **Where the parts come from.** The Human Reference Atlas (HuBMAP), free to
+  use with a credit (CC BY 4.0). They were modelled from a woman aged 59,
+  made 19 % smaller and fitted onto our skeleton so that the hip sockets sit
+  on the thigh bones. The About sheet says this.
+- Checks: type check, 36 unit tests, 29 browser tests.
+
+### Known gaps of the female body
+
+- **No vagina and no vulva.** The source ends at the junction of cervix and
+  vagina (shown as "Übergang vom Gebärmutterhals zur Scheide"). No free model
+  was found.
+- **No breast.** The source has one, but it comes from a different body shape
+  and does not sit correctly on our chest.
+- **No skin.** The skin outline is the man's, so the "Haut" button is hidden
+  for the woman. The urethra is also missing, because ours is the long male one.
+- **Ligaments and muscles around the pelvis** are still the man's. They can
+  stand off the female bones by a few millimetres; not checked one by one.
+- **No child version.** The only child models found may not be passed on in
+  an app (licence), so this was dropped.
+- "Frau" is shown paler than "Mann" in the switch (grey when chosen) to
+  mark it as still in development. It works like any other button.
+
+### Content to review
+
+- Five new German names in `content/names/curated.json`: Gebärmutter,
+  Gebärmutterhals, Eierstock, Eileiter, "Übergang vom Gebärmutterhals zur
+  Scheide".
+- The text "Der Körper der Frau" in the About sheet (button "i").
+
+### Test on the tablet
+
+1. Tap "Frau" under the search field. The pelvis changes shape, and the male
+   organs disappear.
+2. Tap the arrow next to "Fortpflanzung": the list shows uterus, tubes and
+   ovaries. Tap "Gebärmutter": the camera flies to it.
+3. Switch "Herz und Gefäße" and "Verdauung" off and look at the pelvis from
+   the front and from the side: do thigh bones and spine sit well in it?
+4. Tap "Mann", then type "Eierstock" in the search and pick it: the app
+   switches back to the woman.
+5. Close the app and open it again: it should still show the woman.
+
+Worth reporting back: whether the pelvis looks right, whether uterus and
+ovaries look too small, and where the switch should sit.
+
 ## Phase 2c – Isolate, links, tours and a game (2026-12-12)
 
 **State:** done and merged ([pull request 4](https://github.com/johakunath/body-explorer/pull/4)); live on GitHub Pages.
