@@ -34,8 +34,9 @@ Short status notes, updated at the end of every phase. Finished phases are in
 - **All 30 texts** are in `content/texts/parts.json`, one block per part with
   "kids" and "adults", each in "de" and "en". They were written by the AI
   and are not yet checked by a person. Numbers worth a second look: weights
-  and lengths (liver 1.5 kg, small intestine 3 to 5 m, colon 1.5 m), amounts
-  per day (kidneys 180 litres filtered, 1.5 litres of urine).
+  and lengths (liver 1.5 kg, colon 1.5 m, duodenum 25 to 30 cm, oesophagus
+  25 cm, trachea 10 to 12 cm), amounts (kidneys 180 litres filtered and 1.5
+  litres of urine a day, bladder about half a litre).
 - Easiest way to read them: open each part in the app and tap "Mehr wissen".
 
 ### Test on the tablet
