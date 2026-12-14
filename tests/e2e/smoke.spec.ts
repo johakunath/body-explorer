@@ -382,3 +382,69 @@ test('the game judges a tap, shows the answer on request and counts what was fou
   await expect(page.getByRole('button', { name: 'Skelett', exact: true })).toHaveAttribute('aria-pressed', 'true');
   expect(await ghosted(page)).toBe(false);
 });
+
+test('the female body swaps the pelvis and the reproductive organs', async ({ page }) => {
+  const woman = page.getByRole('radio', { name: 'Frau' });
+  await expect(page.getByRole('radio', { name: 'Mann' })).toHaveAttribute('aria-checked', 'true');
+  expect(await partVisible(page, 'prostate')).toBe(true);
+  expect(await partVisible(page, 'uterus')).toBe(false);
+
+  await woman.click();
+  await expect(woman).toHaveAttribute('aria-checked', 'true');
+  await expect.poll(() => partVisible(page, 'uterus')).toBe(true);
+  expect(await partVisible(page, 'female-hip-bone-l')).toBe(true);
+  expect(await partVisible(page, 'hip-bone-l')).toBe(false);
+  expect(await partVisible(page, 'prostate')).toBe(false);
+  expect(await partVisible(page, 'liver')).toBe(true);
+  // The female body has no skin of its own yet.
+  await expect(chips(page)).toHaveCount(SYSTEM_COUNT - 1);
+
+  // The choice is kept for the next visit.
+  await page.reload();
+  await expect(page.getByRole('navigation')).toBeVisible({ timeout: 30_000 });
+  await expect(page.getByRole('radio', { name: 'Frau' })).toHaveAttribute('aria-checked', 'true');
+  expect(await partVisible(page, 'uterus')).toBe(true);
+
+  await page.getByRole('radio', { name: 'Mann' }).click();
+  await expect.poll(() => partVisible(page, 'prostate')).toBe(true);
+  expect(await partVisible(page, 'uterus')).toBe(false);
+  expect(await partVisible(page, 'hip-bone-l')).toBe(true);
+  await expect(chips(page)).toHaveCount(SYSTEM_COUNT);
+});
+
+test('a selected bone stays selected as its twin when the body changes', async ({ page }) => {
+  await page.evaluate(() => (window as unknown as { bodyExplorer: { reveal: (id: string) => Promise<void> } }).bodyExplorer.reveal('sacrum'));
+  const heading = page.getByRole('complementary').getByRole('heading');
+  await expect(heading).toHaveText('Kreuzbein');
+  await page.getByRole('radio', { name: 'Frau' }).click();
+  await expect(heading).toHaveText('Kreuzbein');
+  await expect(page).toHaveURL(/#female-sacrum$/);
+  expect(await partVisible(page, 'female-sacrum')).toBe(true);
+});
+
+test('searching for a part of the other body switches over', async ({ page }) => {
+  const search = page.getByRole('combobox', { name: 'Suchen' });
+  await search.fill('gebärmutter');
+  await expect(page.getByRole('option').first()).toHaveText(/^Gebärmutter\s*Fortpflanzung$/);
+  await search.press('Enter');
+
+  await expect(page.getByRole('complementary').getByRole('heading')).toHaveText('Gebärmutter', { timeout: 30_000 });
+  await expect(page.getByRole('radio', { name: 'Frau' })).toHaveAttribute('aria-checked', 'true');
+
+  // The hip bone exists in both bodies; the search offers only the one on screen, left and right.
+  await search.fill('hüftbein');
+  await expect(page.getByRole('option')).toHaveCount(2);
+});
+
+test('a link to a part of the female body opens the female body', async ({ page }) => {
+  await page.goto('/#eierstock');
+  await page.reload();
+  await expect(page.getByRole('complementary').getByRole('heading')).toHaveText('Eierstock', { timeout: 30_000 });
+  await expect(page.getByRole('radio', { name: 'Frau' })).toHaveAttribute('aria-checked', 'true');
+});
+
+test('the body cannot be changed during a game', async ({ page }) => {
+  await page.getByRole('button', { name: 'Spielen und entdecken' }).click();
+  await page.getByRole('menuitem', { name: 'Suchspiel' }).click();
+  await expect(page.getByRole('radio', { name: 'Frau' })).toBeDisabled();
+});

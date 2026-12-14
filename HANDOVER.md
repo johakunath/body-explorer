@@ -8,55 +8,71 @@ Short status notes, updated at the end of every phase. Finished phases are in
 
 - Phases 1, 2, 2b and 2c are done, merged and live at
   https://johakunath.github.io/body-explorer/
-- Twelve systems, 2,436 parts, nine model files (17 MB, about 1.9 million
-  triangles).
-- Next: phase 3, content and voice (see the end of this page).
+- Phase 2d, the female body, is built and waits for review.
+- Twelve systems, 2,436 parts for the man and 11 more for the woman, ten model
+  files (17 MB, about 1.9 million triangles).
+- Next: phase 3, short texts for the main parts (see the end of this page).
 
-## Phase 2c – Isolate, links, tours and a game (2026-12-12)
+## Phase 2d – The female body (2026-12-14)
 
-**State:** done and merged ([pull request 4](https://github.com/johakunath/body-explorer/pull/4)); live on GitHub Pages.
+**State:** built, in review as a pull request; not live yet.
 
 ### What exists
 
-- **Freistellen.** The card of a part has a new button "Freistellen": the rest
-  of the body fades to a faint outline and the part shows in its own colours.
-  It stays on for the next parts until it is switched off.
-- **Links.** Every part has its own address, for example
-  https://johakunath.github.io/body-explorer/#milz – it opens straight on the
-  spleen. The share button in the card (next to the cross) sends the link or
-  copies it.
-- **Tours.** The new button at the bottom right (target icon) offers three
-  tours: the path of food, of air and of blood. Each step shows one part with
-  one or two sentences.
-- **Suchspiel.** Same button: "Wo ist die Leber?" A wrong tap says what was
-  tapped, "Zeig es mir" shows the answer. Bones are switched off while an
-  organ is asked for, and come back when the game ends.
-- Tapping a part is quicker with many systems on (roughly twice as fast in
-  the slow cases on the PC; not measured on the tablet).
-- Checks: type check, 28 unit tests, 22 browser tests. The browser tests now
-  also run automatically on GitHub for every pull request.
-- For AI tools: `AGENTS.md` is the short guide they read first.
+- **Mann / Frau.** A switch under the search field shows the body of a man or
+  of a woman. The choice is remembered for the next visit.
+- **What changes for the woman.** The pelvis is the wider female pelvis, and
+  under "Fortpflanzung" there are uterus (Gebärmutter), cervix
+  (Gebärmutterhals), both uterine tubes (Eileiter) and both ovaries
+  (Eierstöcke). Prostate, testes, penis and their vessels are gone.
+  Everything else is the same body as before.
+- **Search and links.** Typing "Gebärmutter" while the man is on screen
+  switches to the woman and flies to the uterus. A link such as
+  https://johakunath.github.io/body-explorer/#eierstock does the same.
+- **Where the parts come from.** The Human Reference Atlas (HuBMAP), free to
+  use with a credit (CC BY 4.0). They were modelled from a woman aged 59,
+  made 19 % smaller and fitted onto our skeleton so that the hip sockets sit
+  on the thigh bones. The About sheet says this.
+- Checks: type check, 36 unit tests, 27 browser tests.
+
+### Known gaps of the female body
+
+- **No vagina and no vulva.** The source ends at the junction of cervix and
+  vagina (shown as "Übergang vom Gebärmutterhals zur Scheide"). No free model
+  was found.
+- **No breast.** The source has one, but it comes from a different body shape
+  and does not sit correctly on our chest.
+- **No skin.** The skin outline is the man's, so the "Haut" button is hidden
+  for the woman. The urethra is also missing, because ours is the long male one.
+- **Ligaments and muscles around the pelvis** are still the man's. They can
+  stand off the female bones by a few millimetres; not checked one by one.
+- **No child version.** The only child models found may not be passed on in
+  an app (licence), so this was dropped.
+- The switch sits under the search field for now; two other places were
+  sketched (in the bar at the bottom right, or at the bottom centre). Open for
+  the user's choice. The README pictures are redone once that is settled.
 
 ### Content to review
 
-- **`content/play/tours.json`**: 19 short texts in German and English.
-- **`content/play/game.json`**: 16 questions ("Wo ist der Dünndarm?").
-- The source has no rectum, so the food tour ends at the last stretch of the
-  large intestine and mentions the rectum only in the text.
+- Five new German names in `content/names/curated.json`: Gebärmutter,
+  Gebärmutterhals, Eierstock, Eileiter, "Übergang vom Gebärmutterhals zur
+  Scheide".
+- The text "Der Körper der Frau" in the About sheet (button "i").
 
 ### Test on the tablet
 
-1. Tap the liver, then "Freistellen". The body fades, the liver stays. Tap
-   another organ: it takes over. Tap "Freistellen" again to switch it off.
-2. Tap the share button in the card and send the link to yourself. Open it:
-   the app should start on the same part.
-3. Tap the target button at the bottom right, then "Der Weg des Essens". Go
-   through with "Weiter" to the end and tap "Fertig".
-4. Same button, "Suchspiel". Tap a wrong part once, then the right one. Try
-   "Zeig es mir" in the next round. Close with the cross: the skeleton is back.
+1. Tap "Frau" under the search field. The pelvis changes shape, and the male
+   organs disappear.
+2. Tap the arrow next to "Fortpflanzung": the list shows uterus, tubes and
+   ovaries. Tap "Gebärmutter": the camera flies to it.
+3. Switch "Herz und Gefäße" and "Verdauung" off and look at the pelvis from
+   the front and from the side: do thigh bones and spine sit well in it?
+4. Tap "Mann", then type "Eierstock" in the search and pick it: the app
+   switches back to the woman.
+5. Close the app and open it again: it should still show the woman.
 
-Worth reporting back: whether the faded body is too faint or too strong,
-texts a child does not follow, questions that are too hard to tap.
+Worth reporting back: whether the pelvis looks right, whether uterus and
+ovaries look too small, and where the switch should sit.
 
 ## Backlog (asked for on 2026-12-09)
 
@@ -95,15 +111,15 @@ texts a child does not follow, questions that are too hard to tap.
   spinal cord tracts and nuclei, body hair.
 - The source has no rectum, caecum or anal canal as separate objects and no
   ileum; "Jejunum" is shown as "Leerdarm und Krummdarm".
-- No explanatory texts or read-aloud yet (phase 3). The model is male only.
+- No explanatory texts yet (phase 3).
 - Hiding was all-or-nothing per system (single parts can be hidden since
   phase 2b; fading is still not built).
 - Not yet tried on the real tablet with all systems on (about 1.9 million
   triangles).
 
-### Next: phase 3 – Content and voice
+### Next: phase 3 – Content
 
 1. Short texts at two depths (children, adults) for the main parts, kept in
-   one place for review.
-2. Read aloud in German and English.
-3. Fade or isolate a part; more German names where the review asks for them.
+   one place for review. Start with the roughly 30 parts of the tours and the
+   game.
+2. Read aloud and more German names were dropped for now (2026-12-12).

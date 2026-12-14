@@ -28,6 +28,9 @@ const STRINGS = {
   linkCopied: { de: 'Link kopiert', en: 'Link copied' },
   play: { de: 'Spielen und entdecken', en: 'Play and explore' },
   game: { de: 'Suchspiel', en: 'Find it' },
+  bodyChoose: { de: 'Körper wählen', en: 'Choose a body' },
+  bodyMale: { de: 'Mann', en: 'Man' },
+  bodyFemale: { de: 'Frau', en: 'Woman' },
   gameHint: { de: 'Tippe auf das gesuchte Körperteil.', en: 'Tap the part you are looking for.' },
   gameRight: { de: 'Richtig!', en: 'Correct!' },
   gameWrong: { de: 'Das ist: {name}. Versuch es noch einmal.', en: 'That is: {name}. Try again.' },
@@ -52,6 +55,11 @@ const STRINGS = {
   aboutModelsText: {
     de: 'Die Modelle stammen aus Z-Anatomy (CC BY-SA 4.0), das auf BodyParts3D aufbaut, © The Database Center for Life Science (CC BY-SA 2.1 Japan). Das Gehirn geht auf „Brain for Blender“ von Anderson Winkler zurück (CC BY-SA 3.0), die Hirnnerven auf ein Modell des Centre for Anatomy and Human Identification der University of Dundee (CC BY 4.0). Für diese App wurden die Modelle vereinfacht und neu eingefärbt; die angepassten Modelle stehen ebenfalls unter CC BY-SA 4.0.',
     en: 'The models come from Z-Anatomy (CC BY-SA 4.0), which builds on BodyParts3D, © The Database Center for Life Science (CC BY-SA 2.1 Japan). The brain goes back to “Brain for Blender” by Anderson Winkler (CC BY-SA 3.0), the cranial nerves to a model by the Centre for Anatomy and Human Identification, University of Dundee (CC BY 4.0). They were simplified and recoloured for this app; the adapted models are also licensed CC BY-SA 4.0.',
+  },
+  aboutFemale: { de: 'Der Körper der Frau', en: 'The female body' },
+  aboutFemaleText: {
+    de: 'Für die Frau zeigt die App denselben Körper wie für den Mann und tauscht aus, was sich unterscheidet: Becken, Gebärmutter, Eileiter und Eierstöcke. Diese Teile stammen aus der 3D Reference Object Library des Human Reference Atlas (HuBMAP, CC BY 4.0), modelliert von Kristen Browne nach dem Visible Human Female der U.S. National Library of Medicine, einer Frau von 59 Jahren. Sie wurden für diese App verkleinert und in den Körper eingepasst. Scheide, Brust und Haut der Frau fehlen noch, weil es dafür keine frei nutzbare Vorlage gibt, die in diesen Körper passt.',
+    en: 'For the woman the app shows the same body as for the man and swaps what differs: pelvis, uterus, uterine tubes and ovaries. These parts come from the 3D Reference Object Library of the Human Reference Atlas (HuBMAP, CC BY 4.0), modelled by Kristen Browne from the Visible Human Female of the U.S. National Library of Medicine, a woman aged 59. They were scaled down and fitted into the body for this app. The vagina, the breast and the female skin are still missing, because there is no freely usable model of them that fits this body.',
   },
   aboutNames: { de: 'Namen', en: 'Names' },
   aboutNamesText: {

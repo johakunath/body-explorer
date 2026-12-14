@@ -19,7 +19,7 @@ import {
 } from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
-import type { Catalogue, Part, SystemId } from '../data/catalogue';
+import type { Body, Catalogue, Part, SystemId } from '../data/catalogue';
 import { BodyModel } from './BodyModel';
 
 const BACKGROUND = { light: '#ECEAE5', dark: '#141518' };
@@ -140,11 +140,12 @@ export class Viewer {
     catalogue: Catalogue,
     systems: Iterable<SystemId>,
     onProgress: (fraction: number) => void,
+    body: Body = 'male',
   ): Promise<void> {
     this.select(null);
     this.wanted.clear();
     this.parts = new Map(catalogue.parts.map((p) => [p.id, p]));
-    await this.model.load(baseUrl, catalogue, systems, onProgress);
+    await this.model.load(baseUrl, catalogue, systems, onProgress, body);
     this.addGroundShadow();
     this.placeCamera(this.homeView());
     this.dirty = true;
@@ -171,6 +172,19 @@ export class Viewer {
     // The user may have switched it off again while it was loading.
     this.model.setSystemVisible(system, this.wanted.get(system) ?? visible);
     this.dirty = true;
+  }
+
+  /**
+   * Show the male or the female body. The promise settles when the new body
+   * is on screen, or rejects if a download failed and the old one stays.
+   */
+  async setBody(body: Body): Promise<void> {
+    try {
+      await this.model.setBody(body);
+    } finally {
+      this.drawSelection();
+      this.dirty = true;
+    }
   }
 
   /** Hide or show single parts within their system. */

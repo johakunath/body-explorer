@@ -1,6 +1,6 @@
 # Body Explorer
 
-An interactive 3D atlas of the human body for families. Turn the body, switch body systems on and off, tap any bone, muscle or organ to see what it is, or search for it by name. Every system opens into a list of its parts, which can be hidden one by one. A part can be isolated so the rest of the body fades, short tours follow food, air and blood through the body, and a "find it" game asks where the organs and bones are. It runs in the browser, installs like an app and works offline.
+An interactive 3D atlas of the human body for families. Turn the body, switch body systems on and off, tap any bone, muscle or organ to see what it is, or search for it by name. Every system opens into a list of its parts, which can be hidden one by one. A switch shows the body of a man or of a woman. A part can be isolated so the rest of the body fades, short tours follow food, air and blood through the body, and a "find it" game asks where the organs and bones are. It runs in the browser, installs like an app and works offline.
 
 **[Open the live demo](https://johakunath.github.io/body-explorer/)**
 
@@ -33,12 +33,12 @@ The project is built in phases. Phases 1 and 2 are done.
 | Phase | Scope | State |
 | --- | --- | --- |
 | 1 Foundation | Model pipeline, skeleton, organs and heart, tap to select, layers, offline install | Done |
-| 2 Atlas | Muscles, joints, all blood vessels, brain and nerves, lymph nodes, skin; search; German names; a list of parts per system; isolate a part, links to parts, tours and a "find it" game | Done |
-| 3 Content and voice | Short explanations at two depths (children, adults), read aloud | Next |
+| 2 Atlas | Muscles, joints, all blood vessels, brain and nerves, lymph nodes, skin; search; German names; a list of parts per system; isolate a part, links to parts, tours and a "find it" game; the female body | Done |
+| 3 Content | Short explanations at two depths (children, adults) | Next |
 | 4 Polish | Performance pass, accessibility, demo GIF, a beating heart and breathing lungs | Planned |
 | 5 Cells | Zoom down to blood cells, immune cells, bacteria and viruses | Later |
 
-Today the app shows 2,436 parts in twelve body systems. Every part has its English name and, with a handful of exceptions, its Latin term. The parts a family is likely to look for (about 950 of them, counting left and right) also have a hand-checked German name; the rest are shown under their Latin term, as German anatomy books do.
+Today the app shows 2,436 parts in twelve body systems. For the woman it swaps the pelvis and the reproductive organs (uterus, uterine tubes, ovaries); vagina, breast and female skin are not modelled yet, because no openly licensed model was found that fits this body. Every part has its English name and, with a handful of exceptions, its Latin term. The parts a family is likely to look for (about 950 of them, counting left and right) also have a hand-checked German name; the rest are shown under their Latin term, as German anatomy books do.
 
 ## How it works
 
@@ -48,6 +48,7 @@ Z-Anatomy .blend ──► Blender (headless) ──► raw glTF ──► glTF-
                       bake transforms                     simplify, compress
 ```
 
+- **Female body.** The parts that differ come from the [Human Reference Atlas](https://humanatlas.io/3d-reference-library) as glTF. A second, Blender-free pipeline step scales them and places them on the skeleton with a closest-point fit of the pelvic bones, so the hip sockets meet the thigh bones. Both bodies share one catalogue; a part can belong to one body only and can name its twin in the other.
 - **Models.** The anatomy comes from [Z-Anatomy](https://github.com/Z-Anatomy/Models-of-human-anatomy), an open atlas built on BodyParts3D. A scripted pipeline exports the parts from a pinned version of the source file, bakes a calm colour palette into the vertices, reduces 4.7 million triangles to 1.9 million and compresses the result to 17 MB in nine files. Only the systems visible at the start (8 MB) are downloaded before the body appears; the others follow when they are first switched on.
 - **Rendering.** [three.js](https://threejs.org/). Each model file is drawn as one `BatchedMesh`, so several hundred parts cost a handful of draw calls while every part can still be hidden or tapped on its own. Frames are only rendered when something changes, which keeps a tablet cool.
 - **Interface.** [Svelte 5](https://svelte.dev/) and plain CSS. No UI framework.
@@ -108,6 +109,10 @@ The 3D models are adapted from:
 - **BodyParts3D** – © The Database Center for Life Science – [CC BY-SA 2.1 Japan](https://creativecommons.org/licenses/by-sa/2.1/jp/)
 
 The full list of upstream sources, what was left out for licence reasons, and a description of the changes made for this project are in [public/models/LICENSE.md](public/models/LICENSE.md). The adapted models in `public/models/` are licensed CC BY-SA 4.0.
+
+The parts that differ in the female body (pelvis, uterus, uterine tubes, ovaries) are adapted from:
+
+- **Human Reference Atlas, 3D Reference Object Library** (HuBMAP) – 3D models by Kristen Browne from the Visible Human Female of the U.S. National Library of Medicine – [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) – [humanatlas.io](https://humanatlas.io/3d-reference-library)
 
 Through Z-Anatomy the models also include:
 

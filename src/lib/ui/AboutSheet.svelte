@@ -37,6 +37,13 @@
       <a href={LINKS.ccBySa} target="_blank" rel="noopener">CC BY-SA 4.0</a>
     </p>
 
+    <h2>{t('aboutFemale')}</h2>
+    <p>{t('aboutFemaleText')}</p>
+    <p class="links">
+      <a href={LINKS.humanReferenceAtlas} target="_blank" rel="noopener">Human Reference Atlas</a>
+      <a href={LINKS.ccBy} target="_blank" rel="noopener">CC BY 4.0</a>
+    </p>
+
     <h2>{t('aboutNames')}</h2>
     <p>{t('aboutNamesText')}</p>
 

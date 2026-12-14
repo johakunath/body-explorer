@@ -167,6 +167,12 @@
  "Cerebellum": {
   "de": "Kleinhirn"
  },
+ "Cervicovaginal junction": {
+  "de": "Übergang vom Gebärmutterhals zur Scheide"
+ },
+ "Cervix of uterus": {
+  "de": "Gebärmutterhals"
+ },
  "Clavicle": {
   "de": "Schlüsselbein"
  },
@@ -1072,6 +1078,9 @@
  "Oropharynx": {
   "de": "Mundrachen"
  },
+ "Ovary": {
+  "de": "Eierstock"
+ },
  "Palatine bone": {
   "de": "Gaumenbein"
  },
@@ -1627,6 +1636,12 @@
  },
  "Urinary bladder": {
   "de": "Harnblase"
+ },
+ "Uterine tube": {
+  "de": "Eileiter"
+ },
+ "Uterus": {
+  "de": "Gebärmutter"
  },
  "Uvula of palate": {
   "de": "Gaumenzäpfchen"

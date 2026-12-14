@@ -51,14 +51,14 @@
   .rail {
     position: absolute;
     left: max(12px, env(safe-area-inset-left));
-    /* Below the search field. */
-    top: calc(max(12px, env(safe-area-inset-top)) + 54px);
+    /* Below the search field and the body switch. */
+    top: calc(max(12px, env(safe-area-inset-top)) + 100px);
     display: flex;
     /* On short screens the chips wrap into a second column instead of scrolling. */
     flex-flow: column wrap;
     align-items: flex-start;
     gap: 4px 6px;
-    max-height: calc(100% - 78px - env(safe-area-inset-top));
+    max-height: calc(100% - 124px - env(safe-area-inset-top));
   }
 
   .chip {

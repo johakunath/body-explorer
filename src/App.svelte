@@ -3,13 +3,14 @@
   import IconFocusCentered from '@tabler/icons-svelte/icons/focus-centered';
   import IconInfoCircle from '@tabler/icons-svelte/icons/info-circle';
   import IconTarget from '@tabler/icons-svelte/icons/target';
-  import { loadCatalogue, type Part, type SystemId } from './lib/data/catalogue';
+  import { inBody, loadCatalogue, type Body, type Part, type SystemId } from './lib/data/catalogue';
   import { partTitle } from './lib/data/names';
   import { linkToPart, partFromHash } from './lib/data/partLinks';
   import type { PlayMode } from './lib/data/play';
   import { SYSTEM_BY_ID, SYSTEMS } from './lib/data/systems';
   import { i18n, setLocale, t } from './lib/i18n.svelte';
   import AboutSheet from './lib/ui/AboutSheet.svelte';
+  import BodySwitch from './lib/ui/BodySwitch.svelte';
   import PartCard from './lib/ui/PartCard.svelte';
   import PartList from './lib/ui/PartList.svelte';
   import PlayBar, { type PlayApi } from './lib/ui/PlayBar.svelte';
@@ -19,13 +20,26 @@
   import { Viewer } from './lib/viewer/Viewer';
 
   const MODELS_URL = `${import.meta.env.BASE_URL}models/`;
+  const BODY_KEY = 'body-explorer.body';
+
+  function storedBody(): Body {
+    try {
+      return localStorage.getItem(BODY_KEY) === 'female' ? 'female' : 'male';
+    } catch {
+      return 'male'; // Storage can be unavailable (private mode).
+    }
+  }
 
   let canvas: HTMLCanvasElement;
   let viewer: Viewer | undefined;
 
   let status = $state<'loading' | 'ready' | 'error'>('loading');
   let progress = $state(0);
-  let parts = $state.raw(new Map<string, Part>());
+  /** Every part of both bodies. */
+  let allParts = $state.raw(new Map<string, Part>());
+  /** The body on screen: male or female. */
+  let body = $state<Body>(storedBody());
+  let bodyBusy = $state(false);
   let visible = $state<Record<string, boolean>>({});
   let busy = $state<Record<string, boolean>>({});
   /** Parts hidden one by one in a system's list. */
@@ -47,9 +61,17 @@
   let notice = $state<string | null>(null);
   let noticeTimer = 0;
 
+  /** The parts of the body on screen. */
+  const parts = $derived(new Map([...allParts].filter(([, part]) => inBody(part, body))));
+  /**
+   * What the search offers: the body on screen, and what only the other body
+   * has (choosing that switches over). Parts with a twin are left to the twin.
+   */
+  const searchable = $derived(new Map([...allParts].filter(([, part]) => inBody(part, body) || !part.twin)));
   const selected = $derived(selectedId ? (parts.get(selectedId) ?? null) : null);
-  // Only offer systems that actually have parts in the catalogue.
-  const systems = $derived(SYSTEMS.filter((s) => s.id in visible));
+  // Only offer systems that actually have parts in the body on screen.
+  const bodySystems = $derived(new Set([...parts.values()].map((part) => part.system)));
+  const systems = $derived(SYSTEMS.filter((s) => s.id in visible && bodySystems.has(s.id)));
   const listSystem = $derived(listId ? (SYSTEM_BY_ID.get(listId) ?? null) : null);
   const listParts = $derived(listId ? [...parts.values()].filter((p) => p.system === listId) : []);
 
@@ -61,8 +83,8 @@
       const catalogue = await loadCatalogue(MODELS_URL);
       const present = new Set(catalogue.parts.map((p) => p.system));
       const shown = SYSTEMS.filter((s) => s.initiallyVisible && present.has(s.id)).map((s) => s.id);
-      await viewer.load(MODELS_URL, catalogue, shown, (fraction) => (progress = fraction));
-      parts = new Map(catalogue.parts.map((p) => [p.id, p]));
+      await viewer.load(MODELS_URL, catalogue, shown, (fraction) => (progress = fraction), body);
+      allParts = new Map(catalogue.parts.map((p) => [p.id, p]));
       visible = Object.fromEntries([...present].map((id) => [id, shown.includes(id)]));
       const shells = new Set(catalogue.files.filter((f) => f.shell).map((f) => f.id));
       listable = Object.fromEntries(catalogue.parts.filter((p) => !shells.has(p.file)).map((p) => [p.system, true]));
@@ -94,7 +116,7 @@
   /** Open the part named after the `#` of the address, if there is one. */
   function openLinkedPart() {
     if (play) return;
-    const id = partFromHash(location.hash, parts);
+    const id = partFromHash(location.hash, allParts);
     if (id) void reveal(id);
     // Going back to the plain address closes the card again.
     else if (!location.hash && selectedId) select(null);
@@ -142,6 +164,40 @@
     }
   }
 
+  let bodyRun = 0;
+
+  /** Show the male or the female body. The other body's parts may have to be downloaded first. */
+  async function setBody(next: Body) {
+    if (!viewer || next === body) return;
+    const run = ++bodyRun;
+    const previous = body;
+    body = next;
+    // What the new body does not have cannot stay selected; a twin takes its place.
+    if (selected === null && selectedId) select(allParts.get(selectedId)?.twin ?? null);
+    for (const system of SYSTEMS) {
+      if (visible[system.id] && !bodySystems.has(system.id)) void setSystem(system.id, false);
+    }
+    if (listId && !bodySystems.has(listId)) listId = null;
+    bodyBusy = true;
+    try {
+      await viewer.setBody(next);
+      try {
+        localStorage.setItem(BODY_KEY, next);
+      } catch {
+        // Not persisted; the choice still holds for this visit.
+      }
+    } catch (error) {
+      console.error(error);
+      if (run === bodyRun) {
+        body = previous;
+        if (selected === null && selectedId) select(allParts.get(selectedId)?.twin ?? null);
+        say(t('systemLoadError'));
+      }
+    } finally {
+      if (run === bodyRun) bodyBusy = false;
+    }
+  }
+
   let revealRun = 0;
 
   /**
@@ -149,9 +205,20 @@
    * `extra` parts are highlighted and framed together with it.
    */
   async function reveal(id: string, extra: string[] = []) {
-    const ids = [id, ...extra].filter((partId) => parts.has(partId));
-    if (!parts.has(id) || !viewer) return;
+    const wanted = allParts.get(id);
+    if (!wanted || !viewer) return;
     const run = ++revealRun;
+    if (!inBody(wanted, body)) {
+      // The other body has this part: show its twin here, or switch over if there is none.
+      if (wanted.twin) id = wanted.twin;
+      else {
+        if (play) return;
+        await setBody(wanted.body!);
+        if (run !== revealRun || !parts.has(id)) return;
+      }
+    }
+    const ids = [id, ...extra].filter((partId) => parts.has(partId));
+    if (!parts.has(id)) return;
     for (const system of new Set(ids.map((partId) => parts.get(partId)!.system))) {
       if (!visible[system]) {
         await setSystem(system, true);
@@ -262,6 +329,7 @@
       openList,
       setFocusMode,
       startPlay,
+      setBody,
     };
 
     return () => {
@@ -275,7 +343,8 @@
 <canvas bind:this={canvas} aria-label="3D"></canvas>
 
 {#if status === 'ready'}
-  <SearchBox {parts} onselect={reveal} />
+  <SearchBox parts={searchable} onselect={reveal} />
+  <BodySwitch {body} busy={bodyBusy} disabled={play !== null} onchange={setBody} />
   {#if listSystem}
     {#key listSystem.id}
       <PartList

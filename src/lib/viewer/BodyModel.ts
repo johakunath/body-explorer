@@ -14,7 +14,7 @@ import {
 } from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
-import type { Catalogue, ModelFile, Part, SystemId } from '../data/catalogue';
+import { inBody, type Body, type Catalogue, type ModelFile, type Part, type SystemId } from '../data/catalogue';
 
 /** How much of the body stays visible around a part in focus. */
 const GHOST_OPACITY = 0.07;
@@ -84,6 +84,10 @@ export class BodyModel {
   private files: ModelFile[] = [];
   private partsById = new Map<string, Part>();
   private attempt = 0;
+  /** The body on screen. */
+  private body: Body = 'male';
+  /** The body asked for last; it is on screen once its files have arrived. */
+  private wantedBody: Body = 'male';
 
   /**
    * Start over with the given systems visible and load the files they need.
@@ -98,15 +102,19 @@ export class BodyModel {
     catalogue: Catalogue,
     systems: Iterable<SystemId>,
     onProgress: (fraction: number) => void,
+    body: Body = 'male',
   ): Promise<void> {
     const attempt = ++this.attempt;
     this.clear();
+    this.body = this.wantedBody = body;
     this.baseUrl = baseUrl;
     this.files = catalogue.files;
     this.partsById = new Map(catalogue.parts.map((p) => [p.id, p]));
     for (const system of systems) this.visibleSystems.add(system);
 
-    const files = this.files.filter((file) => file.systems.some((system) => this.visibleSystems.has(system)));
+    const files = this.files.filter(
+      (file) => this.needed(file, body) && file.systems.some((system) => this.visibleSystems.has(system)),
+    );
     const totalBytes = files.reduce((sum, f) => sum + f.bytes, 0);
     const loaded = new Map<string, number>();
     const report = () => {
@@ -140,8 +148,42 @@ export class BodyModel {
 
   /** Download the files of a system that are not in the scene yet. Resolves at once if there are none. */
   async ensureSystem(system: SystemId): Promise<void> {
-    const missing = this.files.filter((file) => file.systems.includes(system) && !this.loadedFiles.has(file.id));
+    const missing = this.files.filter(
+      (file) => this.needed(file, this.wantedBody) && file.systems.includes(system) && !this.loadedFiles.has(file.id),
+    );
     await Promise.all(missing.map((file) => this.loadFile(file)));
+  }
+
+  /**
+   * Switch to the other body. The parts change in one go once the files the
+   * new body needs for the visible systems have arrived; rejects if a download failed.
+   */
+  async setBody(body: Body): Promise<void> {
+    this.wantedBody = body;
+    const missing = this.files.filter(
+      (file) =>
+        this.needed(file, body) &&
+        !this.loadedFiles.has(file.id) &&
+        file.systems.some((system) => this.visibleSystems.has(system)),
+    );
+    try {
+      await Promise.all(missing.map((file) => this.loadFile(file)));
+    } catch (error) {
+      // Stay with the body on screen, unless another switch has been asked for since.
+      if (this.wantedBody === body) this.wantedBody = this.body;
+      throw error;
+    }
+    // A later switch overtook this one.
+    if (this.wantedBody !== body) return;
+    this.body = body;
+    for (const handle of this.handles.values()) {
+      handle.batch.setVisibleAt(handle.instanceId, this.shouldShow(handle.part));
+    }
+  }
+
+  /** Whether the given body needs a file at all. */
+  private needed(file: ModelFile, body: Body): boolean {
+    return !file.body || file.body === body;
   }
 
   private loadFile(file: ModelFile): Promise<void> {
@@ -253,7 +295,7 @@ export class BodyModel {
   }
 
   private shouldShow(part: Part): boolean {
-    return this.visibleSystems.has(part.system) && !this.hiddenParts.has(part.id);
+    return this.visibleSystems.has(part.system) && !this.hiddenParts.has(part.id) && inBody(part, this.body);
   }
 
   isVisible(id: string): boolean {
