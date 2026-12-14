@@ -253,6 +253,39 @@ test.describe('without a service worker', () => {
     expect(highlights).toBe(2);
   });
 
+  test('switching back before the other body has arrived keeps the first body, also after a reload', async ({ page }) => {
+    await page.route('**/models/female.glb', async (route) => {
+      await new Promise((resolve) => setTimeout(resolve, 1500));
+      await route.continue();
+    });
+    await page.getByRole('radio', { name: 'Frau' }).click();
+    await page.getByRole('radio', { name: 'Mann' }).click();
+    await page.waitForResponse('**/models/female.glb');
+    await page.waitForTimeout(300);
+    await expect(page.getByRole('radio', { name: 'Mann' })).toHaveAttribute('aria-checked', 'true');
+    expect(await partVisible(page, 'prostate')).toBe(true);
+
+    await page.unroute('**/models/female.glb');
+    await page.reload();
+    await expect(page.getByRole('navigation')).toBeVisible({ timeout: 30_000 });
+    await expect(page.getByRole('radio', { name: 'Mann' })).toHaveAttribute('aria-checked', 'true');
+  });
+
+  test('a bone tapped while the other body is downloading becomes its twin', async ({ page }) => {
+    await page.route('**/models/female.glb', async (route) => {
+      await new Promise((resolve) => setTimeout(resolve, 1500));
+      await route.continue();
+    });
+    await page.getByRole('radio', { name: 'Frau' }).click();
+    // The male pelvis is still on screen and can be tapped.
+    await page.evaluate(() =>
+      (window as unknown as { bodyExplorer: { select: (id: string) => void } }).bodyExplorer.select('hip-bone-l'),
+    );
+    await expect(page.getByRole('complementary').getByRole('heading')).toHaveText('Hüftbein', { timeout: 30_000 });
+    await expect(page).toHaveURL(/#female-hip-bone-l$/);
+    expect(await partVisible(page, 'hip-bone-l')).toBe(false);
+  });
+
   test('a system that fails to download switches back off and can be tried again', async ({ page }) => {
     let failed = false;
     await page.route('**/models/joints.glb', (route) => {
@@ -419,7 +452,8 @@ test('a selected bone stays selected as its twin when the body changes', async (
   await page.getByRole('radio', { name: 'Frau' }).click();
   await expect(heading).toHaveText('Kreuzbein');
   await expect(page).toHaveURL(/#female-sacrum$/);
-  expect(await partVisible(page, 'female-sacrum')).toBe(true);
+  // The card changes at once; the bone itself appears when its file has arrived.
+  await expect.poll(() => partVisible(page, 'female-sacrum')).toBe(true);
 });
 
 test('searching for a part of the other body switches over', async ({ page }) => {

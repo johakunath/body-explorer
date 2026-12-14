@@ -34,7 +34,7 @@ Short status notes, updated at the end of every phase. Finished phases are in
   use with a credit (CC BY 4.0). They were modelled from a woman aged 59,
   made 19 % smaller and fitted onto our skeleton so that the hip sockets sit
   on the thigh bones. The About sheet says this.
-- Checks: type check, 36 unit tests, 27 browser tests.
+- Checks: type check, 36 unit tests, 29 browser tests.
 
 ### Known gaps of the female body
 

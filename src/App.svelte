@@ -166,14 +166,18 @@
 
   let bodyRun = 0;
 
+  /** What the body on screen does not have cannot stay selected; a twin takes its place. */
+  function keepSelectionInBody() {
+    if (selected === null && selectedId) select(allParts.get(selectedId)?.twin ?? null);
+  }
+
   /** Show the male or the female body. The other body's parts may have to be downloaded first. */
   async function setBody(next: Body) {
     if (!viewer || next === body) return;
     const run = ++bodyRun;
     const previous = body;
     body = next;
-    // What the new body does not have cannot stay selected; a twin takes its place.
-    if (selected === null && selectedId) select(allParts.get(selectedId)?.twin ?? null);
+    keepSelectionInBody();
     for (const system of SYSTEMS) {
       if (visible[system.id] && !bodySystems.has(system.id)) void setSystem(system.id, false);
     }
@@ -181,6 +185,10 @@
     bodyBusy = true;
     try {
       await viewer.setBody(next);
+      // A later switch overtook this one; its outcome is the one that counts.
+      if (run !== bodyRun) return;
+      // The old body could still be tapped while the new one was downloading.
+      keepSelectionInBody();
       try {
         localStorage.setItem(BODY_KEY, next);
       } catch {
@@ -190,7 +198,7 @@
       console.error(error);
       if (run === bodyRun) {
         body = previous;
-        if (selected === null && selectedId) select(allParts.get(selectedId)?.twin ?? null);
+        keepSelectionInBody();
         say(t('systemLoadError'));
       }
     } finally {
