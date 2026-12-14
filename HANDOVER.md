@@ -8,7 +8,8 @@ Short status notes, updated at the end of every phase. Finished phases are in
 
 - Phases 1, 2, 2b, 2c and 2d (the female body) are done and merged; the app
   is at https://johakunath.github.io/body-explorer/
-- Phase 3, short texts, has its first batch built and waits for review.
+- Phase 3, short texts, has its first batch merged; the texts themselves
+  still wait for a review.
 - Twelve systems, 2,436 parts for the man and 11 more for the woman, ten model
   files (17 MB, about 1.9 million triangles).
 - Not yet done by a person: the tablet test of the female body (steps in
@@ -16,7 +17,7 @@ Short status notes, updated at the end of every phase. Finished phases are in
 
 ## Phase 3 – Short texts (2026-12-14)
 
-**State:** first batch built, in review as a pull request; not live yet.
+**State:** first batch done and merged ([pull request 6](https://github.com/johakunath/body-explorer/pull/6)); the texts still wait for a review by a person.
 
 ### What exists
 
@@ -54,8 +55,7 @@ parts should get a text next.
 ### Next
 
 - More texts, in batches by system, once the first 30 are reviewed.
-- Open choice: the card could instead have a "Kinder / Erwachsene" switch,
-  or show both texts at once (mockup shown in the chat on 2026-12-14).
+- Card layout decided on 2026-12-14: short text with "Mehr wissen".
 
 ## Backlog (asked for on 2026-12-09)
 
