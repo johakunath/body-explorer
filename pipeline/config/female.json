@@ -1,0 +1,43 @@
+{
+  "source": {
+    "name": "HuBMAP Human Reference Atlas, 3D Reference Object Library",
+    "url": "https://humanatlas.io/3d-reference-library",
+    "license": "CC BY 4.0",
+    "base": "https://cdn.humanatlas.io/digital-objects/ref-organ/",
+    "files": {
+      "pelvis-female/v1.3/assets/3d-vh-f-pelvis.glb": "6ef3436e42b7203afcdfa075e57098e97c4e1aaaec08cfdacf6300ba3d5a551d",
+      "uterus-female/v1.2/assets/3d-vh-f-uterus.glb": "41014d2b222c2dbbe8d1cc38206b0099ce76d79659a9fdea9f28b8c7d669b864",
+      "ovary-female-left/v1.2/assets/3d-vh-f-ovary-l.glb": "defd5cdc4b053b4e92193c5864bab2abae1807864ffde8bde7a7cb57f4736609",
+      "ovary-female-right/v1.2/assets/3d-vh-f-ovary-r.glb": "381df741bf3d2511716e68db3ff70d94c0eda770d28a503af2d9fcb7b65113f8",
+      "fallopian-tube-female-left/v1.2/assets/3d-vh-f-fallopian-tube-l.glb": "34817c498e038b599b338f8a35e6c1b3cbda576255c4f2ecca6d9efdebac6c15",
+      "fallopian-tube-female-right/v1.2/assets/3d-vh-f-fallopian-tube-r.glb": "eec911de07307d1a27cfe27c939e3f3562590e5c419e27decaf3b1d7b13ab038"
+    }
+  },
+  "placement": {
+    "note": "Column-major 4x4 matrix that carries the source parts into this project's body. It scales them to 81 % and moves them so that the female pelvis lies as closely as possible on the pelvis it replaces (closest-point fit of the pelvic bones, uniform scale allowed). The hip sockets then meet the thigh bones and the sacrum meets the fifth lumbar vertebra. All female parts share this one placement, so they keep their position relative to the pelvis.",
+    "matrix": [0.805968, 0.001642, -0.00301, 0, -0.001434, 0.804115, 0.054721, 0, 0.003115, -0.054715, 0.80411, 0, 0.007437, 0.845606, 0.045993, 1]
+  },
+  "optimize": { "ratio": 0.3, "error": 0.002 },
+  "parts": [
+    { "id": "female-hip-bone-l", "en": "Hip bone", "la": "Os coxae", "system": "skeleton", "side": "left", "twin": "hip-bone-l", "color": "#E6DCC6", "nodes": "^VH_F_(ilium|ischium|pubis)_compact_bone_L$" },
+    { "id": "female-hip-bone-r", "en": "Hip bone", "la": "Os coxae", "system": "skeleton", "side": "right", "twin": "hip-bone-r", "color": "#E6DCC6", "nodes": "^VH_F_(ilium|ischium|pubis)_compact_bone_R$" },
+    { "id": "female-sacrum", "en": "Sacrum", "la": "Os sacrum", "system": "skeleton", "side": null, "twin": "sacrum", "color": "#E6DCC6", "nodes": "^VH_F_sacrum$" },
+    { "id": "female-coccyx", "en": "Coccyx", "la": "Os coccygis", "system": "skeleton", "side": null, "twin": "coccyx", "color": "#E6DCC6", "nodes": "^VH_F_coccyx$" },
+    { "id": "uterus", "en": "Uterus", "la": "Uterus", "system": "reproductive", "side": null, "color": "#C97F78", "nodes": "^VH_F_(body_of_uterus|fundus_of_uterus|cornua|lower_uterine_segment|posterior_wall_of_uterus|anterior_wall_of_uterus)$" },
+    { "id": "cervix-of-uterus", "en": "Cervix of uterus", "la": "Cervix uteri", "system": "reproductive", "side": null, "color": "#B8675F", "nodes": "^VH_F_cervix$" },
+    { "id": "cervicovaginal-junction", "en": "Cervicovaginal junction", "la": null, "system": "reproductive", "side": null, "color": "#D98C84", "nodes": "^VH_F_cervicovaginal_junction$" },
+    { "id": "uterine-tube-l", "en": "Uterine tube", "la": "Tuba uterina", "system": "reproductive", "side": "left", "color": "#E2C98F", "nodes": "^VH_F_(uterine_tube_infundibulum|fibria_of_uterine_tube|isthmus_of_fallopian_tube|ampulla_of_uterine_tube)_L$" },
+    { "id": "uterine-tube-r", "en": "Uterine tube", "la": "Tuba uterina", "system": "reproductive", "side": "right", "color": "#E2C98F", "nodes": "^VH_F_(uterine_tube_infundibulum|fibria_of_uterine_tube|isthmus_of_fallopian_tube|ampulla_of_uterine_tube)_R$" },
+    { "id": "ovary-l", "en": "Ovary", "la": "Ovarium", "system": "reproductive", "side": "left", "color": "#D8B07A", "nodes": "^VH_F_left_ovary$" },
+    { "id": "ovary-r", "en": "Ovary", "la": "Ovarium", "system": "reproductive", "side": "right", "color": "#D8B07A", "nodes": "^VH_F_right_ovary$" }
+  ],
+  "maleOnly": [
+    "prostate", "testis-l", "testis-r", "epididymis-l", "epididymis-r", "ductus-deferens-l", "ductus-deferens-r",
+    "ejaculatory-duct-l", "ejaculatory-duct-r", "seminal-gland-l", "seminal-gland-r",
+    "corpus-cavernosum-of-penis", "corpus-spongiosum-of-penis", "glans-penis", "urethra",
+    "deep-artery-of-penis-l", "deep-artery-of-penis-r", "dorsal-artery-of-penis-l", "dorsal-artery-of-penis-r",
+    "deep-dorsal-vein-of-penis", "superficial-dorsal-veins-of-penis",
+    "left-testicular-artery", "left-testicular-vein", "right-testicular-artery-r", "right-testicular-vein",
+    "skin"
+  ]
+}

@@ -19,7 +19,8 @@
     "models:fetch": "node pipeline/fetch-source.mjs",
     "models:export": "node pipeline/run-blender.mjs",
     "models:optimize": "node pipeline/optimize.mjs",
-    "models": "npm run models:fetch && npm run models:export && npm run models:optimize",
+    "models:female": "node pipeline/female.mjs",
+    "models": "npm run models:fetch && npm run models:export && npm run models:optimize && npm run models:female",
     "screenshot": "node scripts/screenshot.mjs",
     "parts": "node scripts/find-part.mjs",
     "test:e2e": "playwright test"

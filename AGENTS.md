@@ -18,6 +18,7 @@ glTF-Transform). No backend, no secrets, no environment variables.
 | `npm run test:e2e` | Playwright against the build; run `npm run build` first | heavy |
 | `npm run screenshot` | README screenshots from the build | heavy |
 | `npm run models` | Fetch source, Blender export, optimise | very heavy |
+| `npm run models:female` | Female parts: download, fit, optimise (no Blender) | light |
 | `npm run parts -- <text>` | Look up parts in the catalogue | light |
 
 Run heavy jobs one at a time. CI (`.github/workflows/ci.yml`) runs check, unit
@@ -44,6 +45,8 @@ They are large, generated or binary. Reading or grepping them wastes context.
 | App state, wiring between panels and viewer | `src/App.svelte` |
 | Camera, lights, tap handling, highlight, fly-to | `src/lib/viewer/Viewer.ts` |
 | Model loading, show/hide, picking (BatchedMesh) | `src/lib/viewer/BodyModel.ts` |
+| Man / woman switch | `src/lib/ui/BodySwitch.svelte`; state and `setBody` in `src/App.svelte` |
+| Which parts only one body has | `pipeline/config/female.json` (`parts`, `maleOnly`), then `npm run models:female` |
 | System buttons / list of parts / part card / search field / about | `src/lib/ui/SystemRail.svelte`, `PartList.svelte`, `PartCard.svelte`, `SearchBox.svelte`, `AboutSheet.svelte` |
 | Game and tour panel, and the menu that starts them | `src/lib/ui/PlayBar.svelte`, `PlayMenu.svelte` |
 | Texts of the tours and the game (medical content) | `content/play/tours.json`, `content/play/game.json`; types in `src/lib/data/play.ts` |
@@ -65,6 +68,13 @@ Data flow: `pipeline/fetch-source.mjs` → `pipeline/run-blender.mjs`
 `content/review/names.csv`. The app fetches `parts.json`, then the `.glb`
 files of the systems that start visible; the rest load on first use.
 
+The female body is the same body with a few parts swapped.
+`pipeline/female.mjs` reads Human Reference Atlas files (already glTF) and
+writes `public/models/female.glb` and `parts-female.json`; it needs
+`parts.json` but no Blender. `loadCatalogue()` merges the two: a `Part` with
+`body` belongs to one body only, `twin` names the part that takes its place in
+the other (pelvic bones). Run it again after a full `npm run models`.
+
 ## Rules
 
 - Medical content must be correct. German names are shown only from
@@ -82,6 +92,10 @@ files of the systems that start visible; the rest load on first use.
 - A game or tour (`play` in `App.svelte`) may switch systems and focus mode;
   `stopPlay()` puts back what it found. Part ids in `content/play/` are
   checked against the catalogue by `tests/play.test.ts`.
+- Two bodies share one catalogue. Anything that lists, searches or picks
+  parts must respect `inBody(part, body)`; `reveal()` in `App.svelte` maps a
+  part of the other body to its twin or switches the body. Game and tours
+  only use parts both bodies have (`tests/female.test.ts`).
 - `HANDOVER.md` is read by a non-programmer: plain language, no terminal
   steps, a test that can be done on a tablet. Update it at the end of a phase
   and move the previous phase to `docs/phase-log.md`.
@@ -100,7 +114,7 @@ update `SYSTEM_COUNT` in `tests/e2e/smoke.spec.ts`.
 
 **Drive the app from a test or script.** `window.bodyExplorer` exposes
 `viewer`, `select`, `reveal`, `setSystem`, `setPartsVisible`, `openList`,
-`setFocusMode`, `startPlay` (set in `src/App.svelte`). Browser tests need software WebGL; the flags are in
+`setFocusMode`, `startPlay`, `setBody` (set in `src/App.svelte`). Browser tests need software WebGL; the flags are in
 `playwright.config.ts`.
 
 ## Pipeline facts

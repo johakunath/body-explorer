@@ -1,5 +1,5 @@
 /**
- * Look up parts in public/models/parts.json without opening the file.
+ * Look up parts in public/models/parts.json and parts-female.json without opening the files.
  *
  * Usage: npm run parts -- <text>     parts whose id or a name contains the text
  *        npm run parts               summary: model files and parts per system
@@ -9,7 +9,12 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const catalogue = JSON.parse(await readFile(path.join(root, 'public/models/parts.json'), 'utf8'));
+const readJson = async (name) => JSON.parse(await readFile(path.join(root, 'public/models', name), 'utf8'));
+const catalogue = await readJson('parts.json');
+// The parts only the female body has (pipeline/female.mjs) are listed with the rest.
+const female = await readJson('parts-female.json');
+catalogue.files.push(female.file);
+catalogue.parts.push(...female.parts);
 const LIMIT = 40;
 
 const fold = (text) =>
