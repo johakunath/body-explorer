@@ -13,14 +13,22 @@
   let { body, busy, disabled, onchange }: Props = $props();
 
   const OPTIONS = [
-    { id: 'male', label: 'bodyMale' },
-    { id: 'female', label: 'bodyFemale' },
+    { id: 'male', label: 'bodyMale', preview: false },
+    // The female body is still being built: it works, but is shown muted.
+    { id: 'female', label: 'bodyFemale', preview: true },
   ] as const;
 </script>
 
 <div class="switch surface" class:busy role="radiogroup" aria-label={t('bodyChoose')}>
   {#each OPTIONS as option (option.id)}
-    <button role="radio" aria-checked={body === option.id} {disabled} onclick={() => onchange(option.id)}>
+    <button
+      role="radio"
+      class:preview={option.preview}
+      aria-checked={body === option.id}
+      title={option.preview ? t('bodyPreview') : undefined}
+      {disabled}
+      onclick={() => onchange(option.id)}
+    >
       {t(option.label)}
     </button>
   {/each}
@@ -52,6 +60,16 @@
     background: var(--accent);
     color: var(--surface-solid);
     font-weight: 600;
+  }
+
+  /* Still in development: paler when off, grey instead of the accent colour when on. */
+  button.preview {
+    color: color-mix(in srgb, var(--text-2) 60%, transparent);
+  }
+
+  button.preview[aria-checked='true'] {
+    background: var(--text-2);
+    color: var(--surface-solid);
   }
 
   button:disabled {

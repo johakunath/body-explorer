@@ -31,6 +31,7 @@ const STRINGS = {
   bodyChoose: { de: 'Körper wählen', en: 'Choose a body' },
   bodyMale: { de: 'Mann', en: 'Man' },
   bodyFemale: { de: 'Frau', en: 'Woman' },
+  bodyPreview: { de: 'In Arbeit: noch nicht vollständig', en: 'In development: not complete yet' },
   gameHint: { de: 'Tippe auf das gesuchte Körperteil.', en: 'Tap the part you are looking for.' },
   gameRight: { de: 'Richtig!', en: 'Correct!' },
   gameWrong: { de: 'Das ist: {name}. Versuch es noch einmal.', en: 'That is: {name}. Try again.' },

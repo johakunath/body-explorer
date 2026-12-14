@@ -20,7 +20,8 @@ Short status notes, updated at the end of every phase. Finished phases are in
 ### What exists
 
 - **Mann / Frau.** A switch under the search field shows the body of a man or
-  of a woman. The choice is remembered for the next visit.
+  of a woman. The choice is remembered for the next visit. The place under
+  the search field was chosen by the user on 2026-12-14.
 - **What changes for the woman.** The pelvis is the wider female pelvis, and
   under "Fortpflanzung" there are uterus (Gebärmutter), cervix
   (Gebärmutterhals), both uterine tubes (Eileiter) and both ovaries
@@ -48,9 +49,8 @@ Short status notes, updated at the end of every phase. Finished phases are in
   stand off the female bones by a few millimetres; not checked one by one.
 - **No child version.** The only child models found may not be passed on in
   an app (licence), so this was dropped.
-- The switch sits under the search field for now; two other places were
-  sketched (in the bar at the bottom right, or at the bottom centre). Open for
-  the user's choice. The README pictures are redone once that is settled.
+- "Frau" is shown paler than "Mann" in the switch (grey when chosen) to
+  mark it as still in development. It works like any other button.
 
 ### Content to review
 

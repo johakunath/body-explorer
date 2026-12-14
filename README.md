@@ -14,9 +14,9 @@ An interactive 3D atlas of the human body for families. Turn the body, switch bo
 | --- | --- | --- | --- |
 | ![Liver selected with the skeleton hidden](docs/screenshots/liver.png) | ![Translucent skin over skeleton and organs](docs/screenshots/skin.png) | ![Default view in dark mode](docs/screenshots/overview-dark.png) | ![Phone layout with the part card as a bottom sheet](docs/screenshots/phone.png) |
 
-| Isolate a part | Tours | Find it |
-| --- | --- | --- |
-| ![Spleen in its own colours, the rest of the body faded](docs/screenshots/focus.png) | ![Tour "The path of food" at the small intestine](docs/screenshots/tour.png) | ![The game asks where an organ is](docs/screenshots/game.png) |
+| Isolate a part | Tours | Find it | Female body |
+| --- | --- | --- | --- |
+| ![Spleen in its own colours, the rest of the body faded](docs/screenshots/focus.png) | ![Tour "The path of food" at the small intestine](docs/screenshots/tour.png) | ![The game asks where an organ is](docs/screenshots/game.png) | ![Female pelvis with uterus, uterine tubes and ovaries; the uterus is selected](docs/screenshots/female.png) |
 
 ## What it is for
 
