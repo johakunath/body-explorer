@@ -24,6 +24,8 @@ const STRINGS = {
   resetView: { de: 'Ansicht zurücksetzen', en: 'Reset view' },
   showInBody: { de: 'Im Körper zeigen', en: 'Show in body' },
   focusMode: { de: 'Freistellen', en: 'Isolate' },
+  moreText: { de: 'Mehr wissen', en: 'Tell me more' },
+  lessText: { de: 'Weniger', en: 'Less' },
   share: { de: 'Link teilen', en: 'Share link' },
   linkCopied: { de: 'Link kopiert', en: 'Link copied' },
   play: { de: 'Spielen und entdecken', en: 'Play and explore' },

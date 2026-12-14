@@ -28,13 +28,13 @@ The interface is German first, English second, and deliberately quiet: the body 
 
 ## Status
 
-The project is built in phases. Phases 1 and 2 are done.
+The project is built in phases. Phases 1 and 2 are done, phase 3 has started.
 
 | Phase | Scope | State |
 | --- | --- | --- |
 | 1 Foundation | Model pipeline, skeleton, organs and heart, tap to select, layers, offline install | Done |
 | 2 Atlas | Muscles, joints, all blood vessels, brain and nerves, lymph nodes, skin; search; German names; a list of parts per system; isolate a part, links to parts, tours and a "find it" game; the female body | Done |
-| 3 Content | Short explanations at two depths (children, adults) | Next |
+| 3 Content | Short explanations at two depths (children, adults) | Started: 52 parts |
 | 4 Polish | Performance pass, accessibility, demo GIF, a beating heart and breathing lungs | Planned |
 | 5 Cells | Zoom down to blood cells, immune cells, bacteria and viruses | Later |
 

@@ -50,6 +50,7 @@ They are large, generated or binary. Reading or grepping them wastes context.
 | System buttons / list of parts / part card / search field / about | `src/lib/ui/SystemRail.svelte`, `PartList.svelte`, `PartCard.svelte`, `SearchBox.svelte`, `AboutSheet.svelte` |
 | Game and tour panel, and the menu that starts them | `src/lib/ui/PlayBar.svelte`, `PlayMenu.svelte` |
 | Texts of the tours and the game (medical content) | `content/play/tours.json`, `content/play/game.json`; types in `src/lib/data/play.ts` |
+| Short texts on the part card (medical content, two depths) | `content/texts/parts.json`; lookup in `src/lib/data/texts.ts`; checked by `tests/texts.test.ts` |
 | Links to a part (`#spleen`, `#milz`) | `src/lib/data/partLinks.ts` |
 | Interface texts (German and English) | `src/lib/i18n.svelte.ts` |
 | Which name a part shows | `src/lib/data/names.ts` |

@@ -4,75 +4,57 @@ Short status notes, updated at the end of every phase. Finished phases are in
 [docs/phase-log.md](docs/phase-log.md); notes for AI tools are in
 [AGENTS.md](AGENTS.md).
 
-## Now (2026-12-12)
+## Now (2026-12-14)
 
-- Phases 1, 2, 2b and 2c are done, merged and live at
-  https://johakunath.github.io/body-explorer/
-- Phase 2d, the female body, is built and waits for review.
+- Phases 1, 2, 2b, 2c and 2d (the female body) are done and merged; the app
+  is at https://johakunath.github.io/body-explorer/
+- Phase 3, short texts, has its first batch built and waits for review.
 - Twelve systems, 2,436 parts for the man and 11 more for the woman, ten model
   files (17 MB, about 1.9 million triangles).
-- Next: phase 3, short texts for the main parts (see the end of this page).
+- Not yet done by a person: the tablet test of the female body (steps in
+  [docs/phase-log.md](docs/phase-log.md), phase 2d).
 
-## Phase 2d – The female body (2026-12-14)
+## Phase 3 – Short texts (2026-12-14)
 
-**State:** built, in review as a pull request; not live yet.
+**State:** first batch built, in review as a pull request; not live yet.
 
 ### What exists
 
-- **Mann / Frau.** A switch under the search field shows the body of a man or
-  of a woman. The choice is remembered for the next visit. The place under
-  the search field was chosen by the user on 2026-12-14.
-- **What changes for the woman.** The pelvis is the wider female pelvis, and
-  under "Fortpflanzung" there are uterus (Gebärmutter), cervix
-  (Gebärmutterhals), both uterine tubes (Eileiter) and both ovaries
-  (Eierstöcke). Prostate, testes, penis and their vessels are gone.
-  Everything else is the same body as before.
-- **Search and links.** Typing "Gebärmutter" while the man is on screen
-  switches to the woman and flies to the uterus. A link such as
-  https://johakunath.github.io/body-explorer/#eierstock does the same.
-- **Where the parts come from.** The Human Reference Atlas (HuBMAP), free to
-  use with a credit (CC BY 4.0). They were modelled from a woman aged 59,
-  made 19 % smaller and fitted onto our skeleton so that the hip sockets sit
-  on the thigh bones. The About sheet says this.
-- Checks: type check, 36 unit tests, 29 browser tests.
-
-### Known gaps of the female body
-
-- **No vagina and no vulva.** The source ends at the junction of cervix and
-  vagina (shown as "Übergang vom Gebärmutterhals zur Scheide"). No free model
-  was found.
-- **No breast.** The source has one, but it comes from a different body shape
-  and does not sit correctly on our chest.
-- **No skin.** The skin outline is the man's, so the "Haut" button is hidden
-  for the woman. The urethra is also missing, because ours is the long male one.
-- **Ligaments and muscles around the pelvis** are still the man's. They can
-  stand off the female bones by a few millimetres; not checked one by one.
-- **No child version.** The only child models found may not be passed on in
-  an app (licence), so this was dropped.
-- "Frau" is shown paler than "Mann" in the switch (grey when chosen) to
-  mark it as still in development. It works like any other button.
+- **Short texts on the card.** 52 parts (everything the tours and the game
+  use) now show two or three sentences for children under their name.
+- **"Mehr wissen".** A button under the text unfolds a longer text for
+  adults; "Weniger" folds it away. The choice stays for the next parts.
+- Left and right parts, the four heart chambers aside, share one text
+  (both lungs, both kidneys and so on): 30 texts in all, each in German and
+  English at two depths.
+- Parts without a text look as before.
 
 ### Content to review
 
-- Five new German names in `content/names/curated.json`: Gebärmutter,
-  Gebärmutterhals, Eierstock, Eileiter, "Übergang vom Gebärmutterhals zur
-  Scheide".
-- The text "Der Körper der Frau" in the About sheet (button "i").
+- **All 30 texts** are in `content/texts/parts.json`, one block per part with
+  "kids" and "adults", each in "de" and "en". They were written by the AI
+  and are not yet checked by a person. Numbers worth a second look: weights
+  and lengths (liver 1.5 kg, small intestine 3 to 5 m, colon 1.5 m), amounts
+  per day (kidneys 180 litres filtered, 1.5 litres of urine).
+- Easiest way to read them: open each part in the app and tap "Mehr wissen".
 
 ### Test on the tablet
 
-1. Tap "Frau" under the search field. The pelvis changes shape, and the male
-   organs disappear.
-2. Tap the arrow next to "Fortpflanzung": the list shows uterus, tubes and
-   ovaries. Tap "Gebärmutter": the camera flies to it.
-3. Switch "Herz und Gefäße" and "Verdauung" off and look at the pelvis from
-   the front and from the side: do thigh bones and spine sit well in it?
-4. Tap "Mann", then type "Eierstock" in the search and pick it: the app
-   switches back to the woman.
-5. Close the app and open it again: it should still show the woman.
+1. Type "Leber" in the search and pick it. The card shows a short text.
+2. Tap "Mehr wissen": a longer, greyer text appears below. Is it readable,
+   and does the card still leave enough of the body visible?
+3. Tap the stomach in the body: the long text is still open there.
+4. Tap "Weniger", then tap a small bone of the hand: no text, no button.
+5. Switch to "EN" at the bottom right: the texts are English.
 
-Worth reporting back: whether the pelvis looks right, whether uterus and
-ovaries look too small, and where the switch should sit.
+Worth reporting back: whether the two depths are the right length, and which
+parts should get a text next.
+
+### Next
+
+- More texts, in batches by system, once the first 30 are reviewed.
+- Open choice: the card could instead have a "Kinder / Erwachsene" switch,
+  or show both texts at once (mockup shown in the chat on 2026-12-14).
 
 ## Backlog (asked for on 2026-12-09)
 
@@ -111,15 +93,8 @@ ovaries look too small, and where the switch should sit.
   spinal cord tracts and nuclei, body hair.
 - The source has no rectum, caecum or anal canal as separate objects and no
   ileum; "Jejunum" is shown as "Leerdarm und Krummdarm".
-- No explanatory texts yet (phase 3).
+- Only 52 parts have an explanatory text (phase 3).
 - Hiding was all-or-nothing per system (single parts can be hidden since
   phase 2b; fading is still not built).
 - Not yet tried on the real tablet with all systems on (about 1.9 million
   triangles).
-
-### Next: phase 3 – Content
-
-1. Short texts at two depths (children, adults) for the main parts, kept in
-   one place for review. Start with the roughly 30 parts of the tours and the
-   game.
-2. Read aloud and more German names were dropped for now (2026-12-12).

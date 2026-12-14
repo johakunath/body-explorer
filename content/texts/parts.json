@@ -1,0 +1,332 @@
+[
+  {
+    "ids": ["left-ventricle"],
+    "kids": {
+      "de": "Die linke Herzkammer ist die stärkste Pumpe im Körper. Sie drückt das Blut bis in die Zehenspitzen.",
+      "en": "The left ventricle is the strongest pump in the body. It pushes the blood all the way to the tips of your toes."
+    },
+    "adults": {
+      "de": "Die linke Kammer pumpt sauerstoffreiches Blut über die Aorta in den Körperkreislauf. Ihre Muskelwand ist zwei- bis dreimal so dick wie die der rechten Kammer, weil sie gegen einen viel höheren Druck arbeitet.",
+      "en": "The left ventricle pumps oxygen-rich blood through the aorta to the whole body. Its muscular wall is two to three times as thick as that of the right ventricle, because it works against a much higher pressure."
+    }
+  },
+  {
+    "ids": ["right-ventricle"],
+    "kids": {
+      "de": "Die rechte Herzkammer pumpt das Blut zur Lunge. Dort holt es frischen Sauerstoff.",
+      "en": "The right ventricle pumps the blood to the lungs. There it picks up fresh oxygen."
+    },
+    "adults": {
+      "de": "Die rechte Kammer pumpt sauerstoffarmes Blut über den Lungenstamm in den Lungenkreislauf. Dort ist der Druck niedrig, deshalb ist ihre Wand dünner als die der linken Kammer.",
+      "en": "The right ventricle pumps oxygen-poor blood through the pulmonary trunk to the lungs. The pressure there is low, which is why its wall is thinner than that of the left ventricle."
+    }
+  },
+  {
+    "ids": ["left-atrium"],
+    "kids": {
+      "de": "Im linken Vorhof kommt das Blut aus der Lunge an, voll mit frischem Sauerstoff.",
+      "en": "Blood from the lungs arrives in the left atrium, full of fresh oxygen."
+    },
+    "adults": {
+      "de": "Der linke Vorhof nimmt das sauerstoffreiche Blut aus den Lungenvenen auf und gibt es durch die Mitralklappe an die linke Kammer weiter.",
+      "en": "The left atrium receives oxygen-rich blood from the pulmonary veins and passes it through the mitral valve into the left ventricle."
+    }
+  },
+  {
+    "ids": ["right-atrium"],
+    "kids": {
+      "de": "Im rechten Vorhof sammelt sich das Blut, das aus dem ganzen Körper zurückkommt.",
+      "en": "The right atrium collects the blood that comes back from the whole body."
+    },
+    "adults": {
+      "de": "Der rechte Vorhof nimmt das sauerstoffarme Blut aus der oberen und unteren Hohlvene auf und leitet es durch die Trikuspidalklappe in die rechte Kammer. In seiner Wand liegt der Sinusknoten, der natürliche Taktgeber des Herzens.",
+      "en": "The right atrium receives oxygen-poor blood from the superior and inferior vena cava and passes it through the tricuspid valve into the right ventricle. Its wall holds the sinoatrial node, the heart's natural pacemaker."
+    }
+  },
+  {
+    "ids": ["superior-lobe-of-left-lung", "inferior-lobe-of-left-lung", "superior-lobe-of-right-lung", "middle-lobe-of-right-lung", "inferior-lobe-of-right-lung"],
+    "kids": {
+      "de": "Mit der Lunge atmest du. Sie bringt Sauerstoff aus der Luft ins Blut und gibt verbrauchte Luft wieder ab.",
+      "en": "You breathe with your lungs. They move oxygen from the air into the blood and send used air back out."
+    },
+    "adults": {
+      "de": "Die rechte Lunge hat drei Lappen, die linke nur zwei, weil das Herz links Platz braucht. In mehreren hundert Millionen Lungenbläschen gelangt Sauerstoff ins Blut und Kohlendioxid aus dem Blut in die Atemluft.",
+      "en": "The right lung has three lobes, the left only two, because the heart needs room on the left. In several hundred million air sacs, oxygen passes into the blood and carbon dioxide passes from the blood into the air we breathe out."
+    }
+  },
+  {
+    "ids": ["liver"],
+    "kids": {
+      "de": "Die Leber ist das Chemielabor des Körpers. Sie verarbeitet, was aus dem Essen ins Blut kommt, und macht Giftstoffe unschädlich.",
+      "en": "The liver is the body's chemistry lab. It processes what gets into the blood from food and makes harmful substances harmless."
+    },
+    "adults": {
+      "de": "Die Leber ist das größte innere Organ und wiegt etwa 1,5 Kilogramm. Sie verarbeitet Nährstoffe aus dem Darm, speichert Zucker als Glykogen, baut Schadstoffe und Medikamente ab und bildet die Galle für die Fettverdauung.",
+      "en": "The liver is the largest internal organ and weighs about 1.5 kilograms. It processes nutrients from the gut, stores sugar as glycogen, breaks down toxins and medicines, and makes the bile needed to digest fat."
+    }
+  },
+  {
+    "ids": ["stomach"],
+    "kids": {
+      "de": "Im Magen wird das Essen mit Magensaft vermischt und zu einem Brei geknetet.",
+      "en": "In the stomach the food is mixed with stomach juice and kneaded into a mush."
+    },
+    "adults": {
+      "de": "Der Magen speichert die Nahrung und mischt sie mit Magensaft. Die Salzsäure darin tötet viele Keime ab, das Enzym Pepsin beginnt Eiweiß zu spalten. Eine Schleimschicht schützt die Magenwand vor der eigenen Säure.",
+      "en": "The stomach stores food and mixes it with gastric juice. Its hydrochloric acid kills many germs, and the enzyme pepsin starts to break down protein. A layer of mucus protects the stomach wall from its own acid."
+    }
+  },
+  {
+    "ids": ["duodenum"],
+    "kids": {
+      "de": "Der Zwölffingerdarm ist das erste Stück des Dünndarms. Hier kommen Säfte dazu, die das Essen weiter zerlegen.",
+      "en": "The duodenum is the first stretch of the small intestine. Juices are added here that break the food down further."
+    },
+    "adults": {
+      "de": "Der etwa 25 bis 30 Zentimeter lange Zwölffingerdarm schließt an den Magen an. Hier münden Gallengang und Bauchspeicheldrüsengang: Galle macht Fette verdaubar, der Bauchspeichel neutralisiert die Magensäure und liefert Verdauungsenzyme.",
+      "en": "The duodenum, about 25 to 30 centimetres long, follows the stomach. The bile duct and the pancreatic duct open into it: bile makes fats digestible, and pancreatic juice neutralises the stomach acid and supplies digestive enzymes."
+    }
+  },
+  {
+    "ids": ["jejunum-and-ileum"],
+    "kids": {
+      "de": "Im Dünndarm gehen die Nährstoffe aus dem Essen ins Blut. Er ist mehrere Meter lang und liegt in vielen Schlingen im Bauch.",
+      "en": "In the small intestine the nutrients from food pass into the blood. It is several metres long and lies in many loops in the belly."
+    },
+    "adults": {
+      "de": "Leerdarm und Krummdarm machen den größten Teil des mehrere Meter langen Dünndarms aus. Falten, Zotten und Mikrovilli vergrößern die Oberfläche stark; hier werden die meisten Nährstoffe und ein großer Teil des Wassers aufgenommen.",
+      "en": "The jejunum and ileum make up most of the small intestine, which is several metres long. Folds, villi and microvilli greatly enlarge its surface; most nutrients and a large share of the water are absorbed here."
+    }
+  },
+  {
+    "ids": ["ascending-colon", "transverse-colon", "descending-colon", "sigmoid-colon"],
+    "kids": {
+      "de": "Der Dickdarm entzieht dem Rest des Essens Wasser. Was übrig bleibt, wird zu Stuhl.",
+      "en": "The large intestine takes water out of what is left of the food. What remains becomes stool."
+    },
+    "adults": {
+      "de": "Der Dickdarm ist etwa 1,5 Meter lang und rahmt den Dünndarm ein. Er nimmt Wasser und Salze auf und dickt den Darminhalt ein. Billionen von Bakterien bauen hier Ballaststoffe ab und bilden unter anderem Vitamin K.",
+      "en": "The large intestine is about 1.5 metres long and frames the small intestine. It absorbs water and salts and thickens the contents of the gut. Trillions of bacteria break down fibre here and produce vitamin K, among other things."
+    }
+  },
+  {
+    "ids": ["vermiform-appendix"],
+    "kids": {
+      "de": "Der Wurmfortsatz ist ein kleines Anhängsel am Anfang des Dickdarms. Viele sagen Blinddarm dazu. Wenn er sich entzündet, tut der Bauch stark weh.",
+      "en": "The appendix is a small pouch at the start of the large intestine. If it becomes inflamed, the belly hurts a lot."
+    },
+    "adults": {
+      "de": "Der Wurmfortsatz hängt am Blinddarm, dem Anfang des Dickdarms, und enthält viel Abwehrgewebe. Bei einer Entzündung (Appendizitis, umgangssprachlich „Blinddarmentzündung“) wird er meist operativ entfernt.",
+      "en": "The appendix hangs from the caecum, the start of the large intestine, and contains a lot of immune tissue. When it becomes inflamed (appendicitis), it is usually removed by surgery."
+    }
+  },
+  {
+    "ids": ["kidney-l", "kidney-r"],
+    "kids": {
+      "de": "Die Nieren waschen das Blut. Was der Körper nicht braucht, wird mit Wasser zu Urin.",
+      "en": "The kidneys wash the blood. What the body does not need turns into urine, together with water."
+    },
+    "adults": {
+      "de": "Die beiden Nieren filtern täglich etwa 180 Liter Flüssigkeit aus dem Blut und gewinnen das meiste davon zurück; rund 1,5 Liter werden als Urin ausgeschieden. Sie regeln außerdem den Wasser- und Salzhaushalt und den Blutdruck.",
+      "en": "The two kidneys filter about 180 litres of fluid from the blood every day and recover most of it; around 1.5 litres leave the body as urine. They also regulate the balance of water and salts, and the blood pressure."
+    }
+  },
+  {
+    "ids": ["urinary-bladder"],
+    "kids": {
+      "de": "Die Harnblase sammelt den Urin, bis du zur Toilette gehst.",
+      "en": "The bladder collects the urine until you go to the toilet."
+    },
+    "adults": {
+      "de": "Die Harnblase ist ein dehnbarer Hohlmuskel, der den Urin aus den beiden Harnleitern speichert. Ab etwa 300 Millilitern Füllung meldet sich der Harndrang; meist fasst sie etwa einen halben Liter.",
+      "en": "The bladder is a stretchy hollow muscle that stores the urine arriving through the two ureters. The urge to urinate sets in at about 300 millilitres; it usually holds around half a litre."
+    }
+  },
+  {
+    "ids": ["spleen"],
+    "kids": {
+      "de": "Die Milz hilft bei der Abwehr von Krankheitserregern und sortiert alte Blutzellen aus.",
+      "en": "The spleen helps to fight germs and sorts out old blood cells."
+    },
+    "adults": {
+      "de": "Die Milz liegt links im Oberbauch unter dem Zwerchfell. Sie filtert das Blut, baut gealterte rote Blutkörperchen ab und ist ein wichtiger Ort der Immunabwehr. Man kann ohne Milz leben, ist dann aber anfälliger für bestimmte Infektionen.",
+      "en": "The spleen lies in the upper left of the abdomen, under the diaphragm. It filters the blood, breaks down aged red blood cells and is an important site of immune defence. People can live without a spleen but are then more prone to certain infections."
+    }
+  },
+  {
+    "ids": ["trachea"],
+    "kids": {
+      "de": "Durch die Luftröhre strömt die Luft in die Lunge und wieder hinaus. Spangen aus Knorpel halten sie offen.",
+      "en": "Air flows through the windpipe into the lungs and back out. Clasps of cartilage keep it open."
+    },
+    "adults": {
+      "de": "Die Luftröhre ist etwa 10 bis 12 Zentimeter lang und wird von 16 bis 20 hufeisenförmigen Knorpelspangen offen gehalten. Flimmerhärchen in ihrer Schleimhaut befördern Staub und Schleim nach oben in Richtung Rachen.",
+      "en": "The windpipe is about 10 to 12 centimetres long and is kept open by 16 to 20 C-shaped rings of cartilage. Tiny hairs (cilia) in its lining move dust and mucus upwards towards the throat."
+    }
+  },
+  {
+    "ids": ["femur-l", "femur-r"],
+    "kids": {
+      "de": "Der Oberschenkelknochen ist der längste und stärkste Knochen im Körper.",
+      "en": "The thigh bone is the longest and strongest bone in the body."
+    },
+    "adults": {
+      "de": "Der Oberschenkelknochen ist der längste Knochen des Menschen und macht etwa ein Viertel der Körpergröße aus. Sein kugeliger Kopf bildet mit der Hüftpfanne das Hüftgelenk, sein unteres Ende mit Schienbein und Kniescheibe das Kniegelenk.",
+      "en": "The thigh bone is the longest human bone and makes up about a quarter of body height. Its ball-shaped head forms the hip joint with the socket of the hip bone; its lower end forms the knee joint with the shin bone and the kneecap."
+    }
+  },
+  {
+    "ids": ["patella-l", "patella-r"],
+    "kids": {
+      "de": "Die Kniescheibe ist ein kleiner Knochen vorn am Knie. Sie schützt das Gelenk.",
+      "en": "The kneecap is a small bone at the front of the knee. It protects the joint."
+    },
+    "adults": {
+      "de": "Die Kniescheibe ist das größte Sesambein des Körpers und liegt in der Sehne des vierköpfigen Oberschenkelmuskels. Sie verbessert dessen Hebelwirkung beim Strecken des Knies.",
+      "en": "The kneecap is the largest sesamoid bone in the body and sits within the tendon of the quadriceps muscle. It improves the muscle's leverage when the knee is straightened."
+    }
+  },
+  {
+    "ids": ["mandible"],
+    "kids": {
+      "de": "Der Unterkiefer trägt die unteren Zähne. Er ist beweglich: Mit ihm kaust und sprichst du.",
+      "en": "The lower jaw holds the lower teeth. It can move: you use it to chew and to speak."
+    },
+    "adults": {
+      "de": "Der Unterkiefer trägt die unteren Zähne und ist über die beiden Kiefergelenke beweglich mit den Schläfenbeinen verbunden. Die Kaumuskeln, die an ihm ansetzen, gehören zu den kräftigsten Muskeln des Körpers.",
+      "en": "The lower jaw holds the lower teeth and is joined to the temporal bones by the two jaw joints, which let it move. The chewing muscles attached to it are among the strongest muscles of the body."
+    }
+  },
+  {
+    "ids": ["clavicle-l", "clavicle-r"],
+    "kids": {
+      "de": "Das Schlüsselbein verbindet die Schulter mit dem Brustbein. Du kannst es vorn unter dem Hals gut fühlen.",
+      "en": "The collarbone connects the shoulder to the breastbone. You can feel it easily at the front, below your neck."
+    },
+    "adults": {
+      "de": "Das Schlüsselbein ist die einzige knöcherne Verbindung zwischen Arm und Rumpf. Es hält die Schulter auf Abstand zum Brustkorb und gehört zu den Knochen, die am häufigsten brechen, etwa beim Sturz auf die Schulter oder den ausgestreckten Arm.",
+      "en": "The collarbone is the only bony link between the arm and the trunk. It keeps the shoulder away from the rib cage and is one of the most frequently broken bones, for example in a fall onto the shoulder or an outstretched arm."
+    }
+  },
+  {
+    "ids": ["scapula-l", "scapula-r"],
+    "kids": {
+      "de": "Das Schulterblatt ist ein flacher, dreieckiger Knochen am Rücken. An ihm hängt der Arm.",
+      "en": "The shoulder blade is a flat, triangular bone on the back. The arm hangs from it."
+    },
+    "adults": {
+      "de": "Das Schulterblatt liegt dem Brustkorb hinten auf und wird fast nur von Muskeln gehalten. Seine flache Gelenkpfanne bildet mit dem Oberarmkopf das Schultergelenk, das beweglichste Gelenk des Körpers.",
+      "en": "The shoulder blade rests on the back of the rib cage and is held in place almost entirely by muscles. Its shallow socket forms the shoulder joint with the head of the upper arm bone, the most mobile joint in the body."
+    }
+  },
+  {
+    "ids": ["tibia-l", "tibia-r"],
+    "kids": {
+      "de": "Das Schienbein ist der dicke Knochen im Unterschenkel. Vorn liegt es direkt unter der Haut, deshalb tut ein Stoß dort so weh.",
+      "en": "The shin bone is the thick bone in the lower leg. At the front it lies right under the skin, which is why a knock there hurts so much."
+    },
+    "adults": {
+      "de": "Das Schienbein trägt fast das gesamte Körpergewicht zwischen Knie und Sprunggelenk; das dünnere Wadenbein daneben dient vor allem als Muskelansatz. Sein unteres Ende bildet den Innenknöchel.",
+      "en": "The shin bone carries almost all of the body's weight between the knee and the ankle; the thinner calf bone beside it mainly serves as an attachment for muscles. Its lower end forms the inner ankle bone."
+    }
+  },
+  {
+    "ids": ["tongue"],
+    "kids": {
+      "de": "Die Zunge ist ein beweglicher Muskel. Mit ihr schmeckst, schluckst und sprichst du.",
+      "en": "The tongue is a muscle that can move in many ways. You use it to taste, swallow and speak."
+    },
+    "adults": {
+      "de": "Die Zunge besteht aus mehreren Muskeln, die sie in alle Richtungen verformen können. Geschmacksknospen auf ihrer Oberfläche erkennen süß, sauer, salzig, bitter und umami.",
+      "en": "The tongue is made of several muscles that can change its shape in every direction. Taste buds on its surface detect sweet, sour, salty, bitter and umami."
+    }
+  },
+  {
+    "ids": ["oesophagus"],
+    "kids": {
+      "de": "Die Speiseröhre ist ein Schlauch aus Muskeln. Sie schiebt das Essen vom Mund in den Magen.",
+      "en": "The oesophagus is a tube made of muscle. It pushes the food from the mouth down into the stomach."
+    },
+    "adults": {
+      "de": "Die etwa 25 Zentimeter lange Speiseröhre befördert die Nahrung mit wellenförmigen Muskelbewegungen (Peristaltik) in den Magen. Ein Schließmuskel am unteren Ende verhindert, dass Magensäure zurückfließt.",
+      "en": "The oesophagus, about 25 centimetres long, moves food into the stomach with wave-like muscle movements (peristalsis). A sphincter at its lower end keeps stomach acid from flowing back."
+    }
+  },
+  {
+    "ids": ["mucosa-of-nasal-cavity"],
+    "kids": {
+      "de": "In der Nase wird die Luft gewärmt, angefeuchtet und von Staub gereinigt. Ganz oben sitzen die Riechzellen.",
+      "en": "In the nose the air is warmed, moistened and cleaned of dust. The cells for smelling sit right at the top."
+    },
+    "adults": {
+      "de": "Die gut durchblutete Nasenschleimhaut erwärmt und befeuchtet die Atemluft; Schleim und Flimmerhärchen fangen Staub und Keime ab. Im Dach der Nasenhöhle liegt die Riechschleimhaut mit den Riechzellen.",
+      "en": "The lining of the nose has a rich blood supply and warms and moistens the air we breathe in; mucus and tiny hairs (cilia) trap dust and germs. The roof of the nasal cavity holds the olfactory lining with the cells for smell."
+    }
+  },
+  {
+    "ids": ["epiglottis"],
+    "kids": {
+      "de": "Der Kehldeckel ist eine kleine Klappe im Hals. Beim Schlucken legt er sich über die Luftröhre, damit kein Essen hineinrutscht.",
+      "en": "The epiglottis is a small flap in the throat. When you swallow, it folds over the windpipe so that no food slips in."
+    },
+    "adults": {
+      "de": "Der Kehldeckel besteht aus elastischem Knorpel. Beim Schlucken hebt sich der Kehlkopf, und der Kehldeckel legt sich über dessen Eingang, sodass Speisen und Getränke in die Speiseröhre gleiten.",
+      "en": "The epiglottis is made of elastic cartilage. During swallowing the larynx rises and the epiglottis folds over its entrance, so that food and drink slide into the oesophagus."
+    }
+  },
+  {
+    "ids": ["right-main-bronchus", "left-main-bronchus"],
+    "kids": {
+      "de": "Die Luftröhre teilt sich in zwei Äste, die Hauptbronchien. Einer führt in die rechte Lunge, einer in die linke.",
+      "en": "The windpipe splits into two branches, the main bronchi. One leads into the right lung, one into the left."
+    },
+    "adults": {
+      "de": "Die beiden Hauptbronchien verzweigen sich in der Lunge immer weiter bis zu den Lungenbläschen. Der rechte ist weiter und verläuft steiler als der linke; eingeatmete Fremdkörper geraten deshalb häufiger in die rechte Lunge.",
+      "en": "The two main bronchi branch again and again inside the lungs, down to the air sacs. The right one is wider and runs more steeply than the left; inhaled objects therefore end up in the right lung more often."
+    }
+  },
+  {
+    "ids": ["diaphragm"],
+    "kids": {
+      "de": "Das Zwerchfell ist ein Muskel unter der Lunge. Wenn es sich anspannt, atmest du ein. Bei einem Schluckauf zuckt es.",
+      "en": "The diaphragm is a muscle below the lungs. When it tightens, you breathe in. When you have hiccups, it twitches."
+    },
+    "adults": {
+      "de": "Das Zwerchfell trennt Brust- und Bauchraum und ist der wichtigste Atemmuskel. Zieht es sich zusammen, flacht seine Kuppel ab, der Brustraum wird größer und Luft strömt in die Lunge; beim Entspannen wölbt es sich wieder nach oben.",
+      "en": "The diaphragm separates the chest from the abdomen and is the most important breathing muscle. When it contracts, its dome flattens, the chest cavity grows and air flows into the lungs; when it relaxes, it arches upwards again."
+    }
+  },
+  {
+    "ids": ["pulmonary-trunk", "left-pulmonary-artery", "right-pulmonary-artery"],
+    "kids": {
+      "de": "Durch die Lungenarterien fließt das Blut vom Herzen zur Lunge, um Sauerstoff zu holen.",
+      "en": "Blood flows through the pulmonary arteries from the heart to the lungs to pick up oxygen."
+    },
+    "adults": {
+      "de": "Der Lungenstamm entspringt der rechten Herzkammer und teilt sich in die rechte und die linke Lungenarterie. Sie führen sauerstoffarmes Blut, anders als die übrigen Arterien des Körpers.",
+      "en": "The pulmonary trunk leaves the right ventricle and divides into the right and left pulmonary arteries. They carry oxygen-poor blood, unlike the other arteries of the body."
+    }
+  },
+  {
+    "ids": ["left-superior-pulmonary-vein", "left-inferior-pulmonary-vein", "right-superior-pulmonary-vein", "right-inferior-pulmonary-vein"],
+    "kids": {
+      "de": "Durch die Lungenvenen fließt das Blut mit frischem Sauerstoff von der Lunge zurück zum Herzen.",
+      "en": "Blood with fresh oxygen flows through the pulmonary veins from the lungs back to the heart."
+    },
+    "adults": {
+      "de": "Meist vier Lungenvenen, zwei aus jeder Lunge, münden in den linken Vorhof. Sie führen sauerstoffreiches Blut, anders als die übrigen Venen des Körpers.",
+      "en": "Usually four pulmonary veins, two from each lung, open into the left atrium. They carry oxygen-rich blood, unlike the other veins of the body."
+    }
+  },
+  {
+    "ids": ["aortic-arch", "ascending-aorta", "thoracic-aorta", "abdominal-aorta"],
+    "kids": {
+      "de": "Die Aorta ist die größte Ader des Körpers. Durch sie fließt das Blut vom Herzen in den ganzen Körper.",
+      "en": "The aorta is the largest blood vessel in the body. Through it the blood flows from the heart to the whole body."
+    },
+    "adults": {
+      "de": "Die Aorta, die Hauptschlagader, entspringt der linken Herzkammer, zieht im Bogen nach hinten und läuft vor der Wirbelsäule abwärts bis in den Bauch. Von ihr gehen alle Arterien des Körperkreislaufs ab. Ihre elastische Wand dämpft die Druckstöße des Herzens.",
+      "en": "The aorta, the main artery, leaves the left ventricle, arches backwards and runs down in front of the spine into the abdomen. All arteries that supply the body branch off from it. Its elastic wall cushions the pressure surges of the heart."
+    }
+  }
+]

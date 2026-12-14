@@ -52,6 +52,8 @@
   let aboutOpen = $state(false);
   /** Fade the rest of the body while a part is selected. */
   let focusMode = $state(false);
+  /** The longer text for adults is unfolded in the part card; stays that way from part to part. */
+  let moreText = $state(false);
   let playMenuOpen = $state(false);
   /** The running game or tour. */
   let play = $state.raw<PlayMode | null>(null);
@@ -386,6 +388,8 @@
       <PartCard
         part={selected}
         {focusMode}
+        {moreText}
+        onmoretext={(on) => (moreText = on)}
         onfocus={() => viewer?.focus(selected.id)}
         onfocusmode={setFocusMode}
         onshare={share}

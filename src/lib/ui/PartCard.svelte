@@ -1,4 +1,6 @@
 <script lang="ts">
+  import IconChevronDown from '@tabler/icons-svelte/icons/chevron-down';
+  import IconChevronUp from '@tabler/icons-svelte/icons/chevron-up';
   import IconFocusCentered from '@tabler/icons-svelte/icons/focus-centered';
   import IconShare from '@tabler/icons-svelte/icons/share';
   import IconStackFront from '@tabler/icons-svelte/icons/stack-front';
@@ -6,23 +8,28 @@
   import type { Part } from '../data/catalogue';
   import { partSubtitle, partTitle } from '../data/names';
   import { SYSTEM_BY_ID } from '../data/systems';
+  import { textFor } from '../data/texts';
   import { i18n, t } from '../i18n.svelte';
 
   interface Props {
     part: Part;
     /** The rest of the body is faded while a part is selected. */
     focusMode: boolean;
+    /** The longer text for adults is unfolded. */
+    moreText: boolean;
+    onmoretext: (on: boolean) => void;
     onfocus: () => void;
     onfocusmode: (on: boolean) => void;
     onshare: () => void;
     onclose: () => void;
   }
 
-  let { part, focusMode, onfocus, onfocusmode, onshare, onclose }: Props = $props();
+  let { part, focusMode, moreText, onmoretext, onfocus, onfocusmode, onshare, onclose }: Props = $props();
 
   const system = $derived(SYSTEM_BY_ID.get(part.system));
   const title = $derived(partTitle(part, i18n.locale));
   const latin = $derived(partSubtitle(part, i18n.locale));
+  const text = $derived(textFor(part.id));
   const meta = $derived(
     [system?.label[i18n.locale], part.side ? t(part.side) : null].filter(Boolean).join(' · '),
   );
@@ -44,6 +51,23 @@
     </button>
   </header>
   <p class="meta">{meta}</p>
+  {#if text}
+    <div class="text">
+      <p>{text.kids[i18n.locale]}</p>
+      {#if moreText}
+        <p class="more" id="part-more">{text.adults[i18n.locale]}</p>
+      {/if}
+    </div>
+    <button class="action toggle" aria-expanded={moreText} aria-controls="part-more" onclick={() => onmoretext(!moreText)}>
+      {#if moreText}
+        <IconChevronUp size={20} stroke={1.6} />
+        {t('lessText')}
+      {:else}
+        <IconChevronDown size={20} stroke={1.6} />
+        {t('moreText')}
+      {/if}
+    </button>
+  {/if}
   <div class="actions">
     <button class="action" onclick={onfocus}>
       <IconFocusCentered size={20} stroke={1.6} />
@@ -106,6 +130,30 @@
     color: var(--text-2);
   }
 
+  .text {
+    /* A long text scrolls inside the card instead of pushing it off the screen. */
+    max-height: 38vh;
+    margin: 12px 8px 0 0;
+    overflow-y: auto;
+    font-size: 15px;
+    line-height: 1.45;
+    -webkit-user-select: text;
+    user-select: text;
+  }
+
+  .text p {
+    margin: 0;
+  }
+
+  .text .more {
+    margin-top: 8px;
+    color: var(--text-2);
+  }
+
+  .toggle {
+    margin: 4px 0 0 -10px;
+  }
+
   .action {
     display: inline-flex;
     align-items: center;
@@ -122,7 +170,7 @@
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    margin: 10px 0 0 -10px;
+    margin: 6px 0 0 -10px;
   }
 
   .action.on {
