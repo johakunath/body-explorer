@@ -79,7 +79,9 @@ async function fetchJson<T>(url: string): Promise<T> {
   return (await response.json()) as T;
 }
 
-export async function loadCatalogue(baseUrl: string): Promise<Catalogue> {
+/** Without `withFemaleBody` the catalogue holds the male body alone, and nothing of the other is fetched. */
+export async function loadCatalogue(baseUrl: string, withFemaleBody: boolean): Promise<Catalogue> {
+  if (!withFemaleBody) return fetchJson<Catalogue>(`${baseUrl}parts.json`);
   const [catalogue, female] = await Promise.all([
     fetchJson<Catalogue>(`${baseUrl}parts.json`),
     fetchJson<FemaleFragment>(`${baseUrl}parts-female.json`),

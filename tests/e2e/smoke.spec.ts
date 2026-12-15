@@ -17,6 +17,12 @@ test.beforeEach(async ({ page }) => {
   await expect(page.getByRole('navigation')).toBeVisible({ timeout: 30_000 });
 });
 
+/** The female body is switched off for visitors; `?frau` shows it. */
+async function openFemalePreview(page: Page, hash = '') {
+  await page.goto(`/?frau${hash}`);
+  await expect(page.getByRole('navigation')).toBeVisible({ timeout: 30_000 });
+}
+
 /** The on/off buttons of the systems (each may have a second button that opens its list of parts). */
 function chips(page: Page) {
   return page.getByRole('navigation').locator('button[aria-pressed]');
@@ -254,6 +260,7 @@ test.describe('without a service worker', () => {
   });
 
   test('switching back before the other body has arrived keeps the first body, also after a reload', async ({ page }) => {
+    await openFemalePreview(page);
     await page.route('**/models/female.glb', async (route) => {
       await new Promise((resolve) => setTimeout(resolve, 1500));
       await route.continue();
@@ -274,6 +281,7 @@ test.describe('without a service worker', () => {
   });
 
   test('a bone tapped while the other body is downloading becomes its twin', async ({ page }) => {
+    await openFemalePreview(page);
     await page.route('**/models/female.glb', async (route) => {
       await new Promise((resolve) => setTimeout(resolve, 1500));
       await route.continue();
@@ -419,6 +427,7 @@ test('the game judges a tap, shows the answer on request and counts what was fou
 });
 
 test('the female body swaps the pelvis and the reproductive organs', async ({ page }) => {
+  await openFemalePreview(page);
   const woman = page.getByRole('radio', { name: 'Frau' });
   await expect(page.getByRole('radio', { name: 'Mann' })).toHaveAttribute('aria-checked', 'true');
   expect(await partVisible(page, 'prostate')).toBe(true);
@@ -448,6 +457,7 @@ test('the female body swaps the pelvis and the reproductive organs', async ({ pa
 });
 
 test('a selected bone stays selected as its twin when the body changes', async ({ page }) => {
+  await openFemalePreview(page);
   await page.evaluate(() => (window as unknown as { bodyExplorer: { reveal: (id: string) => Promise<void> } }).bodyExplorer.reveal('sacrum'));
   const heading = page.getByRole('complementary').getByRole('heading');
   await expect(heading).toHaveText('Kreuzbein');
@@ -459,6 +469,7 @@ test('a selected bone stays selected as its twin when the body changes', async (
 });
 
 test('searching for a part of the other body switches over', async ({ page }) => {
+  await openFemalePreview(page);
   const search = page.getByRole('combobox', { name: 'Suchen' });
   await search.fill('gebärmutter');
   await expect(page.getByRole('option').first()).toHaveText(/^Gebärmutter\s*Fortpflanzung$/);
@@ -473,13 +484,13 @@ test('searching for a part of the other body switches over', async ({ page }) =>
 });
 
 test('a link to a part of the female body opens the female body', async ({ page }) => {
-  await page.goto('/#eierstock');
-  await page.reload();
+  await openFemalePreview(page, '#eierstock');
   await expect(page.getByRole('complementary').getByRole('heading')).toHaveText('Eierstock', { timeout: 30_000 });
   await expect(page.getByRole('radio', { name: 'Frau' })).toHaveAttribute('aria-checked', 'true');
 });
 
 test('the body cannot be changed during a game', async ({ page }) => {
+  await openFemalePreview(page);
   await page.getByRole('button', { name: 'Spielen und entdecken' }).click();
   await page.getByRole('menuitem', { name: 'Suchspiel' }).click();
   await expect(page.getByRole('radio', { name: 'Frau' })).toBeDisabled();
@@ -504,4 +515,20 @@ test('a part with a text shows the short one first and the longer one on request
   await page.goto('/#atlas-c1');
   await expect(card.getByRole('heading')).not.toHaveText('Milz');
   await expect(card.getByRole('button', { name: 'Mehr wissen' })).toHaveCount(0);
+});
+
+test('the female body is switched off for visitors', async ({ page }) => {
+  await expect(page.getByRole('radio', { name: 'Frau' })).toHaveCount(0);
+
+  // Its parts cannot be found, and a body remembered from before is ignored.
+  const search = page.getByRole('combobox', { name: 'Suchen' });
+  await search.fill('gebärmutter');
+  await expect(page.getByRole('option', { name: /^Gebärmutter/ })).toHaveCount(0);
+  await page.evaluate(() => localStorage.setItem('body-explorer.body', 'female'));
+  await page.goto('/#eierstock');
+  await page.reload();
+  await expect(page.getByRole('navigation')).toBeVisible({ timeout: 30_000 });
+  await expect(page.getByRole('complementary')).toHaveCount(0);
+  expect(await partVisible(page, 'prostate')).toBe(true);
+  expect(await page.evaluate(() => performance.getEntriesByType('resource').some((entry) => entry.name.includes('female')))).toBe(false);
 });

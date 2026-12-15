@@ -11,6 +11,7 @@
   import { i18n, setLocale, t } from './lib/i18n.svelte';
   import AboutSheet from './lib/ui/AboutSheet.svelte';
   import BodySwitch from './lib/ui/BodySwitch.svelte';
+  import { FEMALE_BODY } from './lib/data/features';
   import PartCard from './lib/ui/PartCard.svelte';
   import PartList from './lib/ui/PartList.svelte';
   import PlayBar, { type PlayApi } from './lib/ui/PlayBar.svelte';
@@ -22,7 +23,11 @@
   const MODELS_URL = `${import.meta.env.BASE_URL}models/`;
   const BODY_KEY = 'body-explorer.body';
 
+  // The switch takes a row under the search field; the panels below move down by it.
+  if (FEMALE_BODY) document.documentElement.style.setProperty('--below-search', '100px');
+
   function storedBody(): Body {
+    if (!FEMALE_BODY) return 'male';
     try {
       return localStorage.getItem(BODY_KEY) === 'female' ? 'female' : 'male';
     } catch {
@@ -82,7 +87,7 @@
     status = 'loading';
     progress = 0;
     try {
-      const catalogue = await loadCatalogue(MODELS_URL);
+      const catalogue = await loadCatalogue(MODELS_URL, FEMALE_BODY);
       const present = new Set(catalogue.parts.map((p) => p.system));
       const shown = SYSTEMS.filter((s) => s.initiallyVisible && present.has(s.id)).map((s) => s.id);
       await viewer.load(MODELS_URL, catalogue, shown, (fraction) => (progress = fraction), body);
@@ -354,7 +359,9 @@
 
 {#if status === 'ready'}
   <SearchBox parts={searchable} onselect={reveal} />
-  <BodySwitch {body} busy={bodyBusy} disabled={play !== null} onchange={setBody} />
+  {#if FEMALE_BODY}
+    <BodySwitch {body} busy={bodyBusy} disabled={play !== null} onchange={setBody} />
+  {/if}
   {#if listSystem}
     {#key listSystem.id}
       <PartList

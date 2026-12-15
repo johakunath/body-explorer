@@ -83,14 +83,6 @@ try {
     await page.getByRole('button', { name: 'Spielen und entdecken' }).click();
     await page.getByRole('menuitem', { name: 'Suchspiel' }).click();
   });
-  await capture('female', { colorScheme: 'light' }, async (page) => {
-    await page.getByRole('radio', { name: 'Frau' }).click();
-    await page.evaluate(async () => {
-      const app = window.bodyExplorer;
-      for (const system of ['cardiovascular', 'digestive', 'immune', 'urinary']) await app.setSystem(system, false);
-      await app.reveal('uterus');
-    });
-  });
   await capture('overview-dark', { colorScheme: 'dark' });
   await capture('phone', { colorScheme: 'light', width: 390, height: 780 }, async (page) => {
     await page.evaluate(() => window.bodyExplorer.reveal('left-ventricle'));
