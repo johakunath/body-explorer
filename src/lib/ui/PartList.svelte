@@ -111,12 +111,12 @@
     position: absolute;
     z-index: 1;
     left: max(12px, env(safe-area-inset-left));
-    /* Below the search field and the body switch, in place of the system buttons. */
-    top: calc(max(12px, env(safe-area-inset-top)) + 100px);
+    /* Below the search field (and the body switch, when it is shown), in place of the system buttons. */
+    top: calc(max(12px, env(safe-area-inset-top)) + var(--below-search, 54px));
     display: flex;
     flex-direction: column;
     width: min(300px, calc(100% - 24px));
-    max-height: calc(100% - 124px - env(safe-area-inset-top));
+    max-height: calc(100% - var(--below-search, 54px) - 24px - env(safe-area-inset-top));
     border-radius: 22px;
     overflow: hidden;
     animation: enter 0.2s cubic-bezier(0.2, 0.8, 0.2, 1);

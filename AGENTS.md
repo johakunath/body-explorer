@@ -45,7 +45,7 @@ They are large, generated or binary. Reading or grepping them wastes context.
 | App state, wiring between panels and viewer | `src/App.svelte` |
 | Camera, lights, tap handling, highlight, fly-to | `src/lib/viewer/Viewer.ts` |
 | Model loading, show/hide, picking (BatchedMesh) | `src/lib/viewer/BodyModel.ts` |
-| Man / woman switch | `src/lib/ui/BodySwitch.svelte`; state and `setBody` in `src/App.svelte` |
+| Man / woman switch (off for visitors, `?frau` shows it) | `src/lib/data/features.ts`; `src/lib/ui/BodySwitch.svelte`; state and `setBody` in `src/App.svelte` |
 | Which parts only one body has | `pipeline/config/female.json` (`parts`, `maleOnly`), then `npm run models:female` |
 | System buttons / list of parts / part card / search field / about | `src/lib/ui/SystemRail.svelte`, `PartList.svelte`, `PartCard.svelte`, `SearchBox.svelte`, `AboutSheet.svelte` |
 | Game and tour panel, and the menu that starts them | `src/lib/ui/PlayBar.svelte`, `PlayMenu.svelte` |
@@ -93,6 +93,9 @@ the other (pelvic bones). Run it again after a full `npm run models`.
 - A game or tour (`play` in `App.svelte`) may switch systems and focus mode;
   `stopPlay()` puts back what it found. Part ids in `content/play/` are
   checked against the catalogue by `tests/play.test.ts`.
+- The female body is switched off: without `?frau` in the address
+  (`FEMALE_BODY` in `src/lib/data/features.ts`) its catalogue is not loaded and
+  the switch is not shown. Its browser tests open `/?frau`; keep them passing.
 - Two bodies share one catalogue. Anything that lists, searches or picks
   parts must respect `inBody(part, body)`; `reveal()` in `App.svelte` maps a
   part of the other body to its twin or switches the body. Game and tours

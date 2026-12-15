@@ -4,16 +4,21 @@ Short status notes, updated at the end of every phase. Finished phases are in
 [docs/phase-log.md](docs/phase-log.md); notes for AI tools are in
 [AGENTS.md](AGENTS.md).
 
-## Now (2026-12-14)
+## Now (2026-12-15)
 
 - Phases 1, 2, 2b, 2c and 2d (the female body) are done and merged; the app
   is at https://johakunath.github.io/body-explorer/
 - Phase 3, short texts, has its first batch merged; the texts themselves
   still wait for a review.
-- Twelve systems, 2,436 parts for the man and 11 more for the woman, ten model
-  files (17 MB, about 1.9 million triangles).
-- Not yet done by a person: the tablet test of the female body (steps in
-  [docs/phase-log.md](docs/phase-log.md), phase 2d).
+- Twelve systems, 2,436 parts, ten model files (17 MB, about 1.9 million
+  triangles).
+- **The female body is switched off (2026-12-15).** A male body with a
+  swapped pelvis and organs was not good enough. The switch "Mann / Frau" is
+  gone, and its parts can no longer be found by search or link. Nothing was
+  deleted: adding `?frau` to the address shows it again, for example
+  https://johakunath.github.io/body-explorer/?frau – that is where work on it
+  can continue. What was built is described in
+  [docs/phase-log.md](docs/phase-log.md), phase 2d.
 
 ## Phase 3 – Short texts (2026-12-14)
 
