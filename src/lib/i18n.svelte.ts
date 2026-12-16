@@ -1,6 +1,17 @@
 /** Interface strings. German first, English second. */
 
+/** Language of the interface and of the texts. */
 export type Locale = 'de' | 'en';
+
+/**
+ * What the language button picks: German, English, or Latin. Latin changes
+ * only the names of parts; the interface around them is German, as Latin
+ * terms are how German anatomy names things.
+ */
+export type Language = Locale | 'la';
+
+/** The button goes round in this order. */
+export const LANGUAGES: readonly Language[] = ['de', 'en', 'la'];
 
 const STRINGS = {
   loading: { de: 'Modell wird geladen', en: 'Loading model' },
@@ -47,7 +58,10 @@ const STRINGS = {
   stepOf: { de: '{step} von {total}', en: '{step} of {total}' },
   close: { de: 'Schließen', en: 'Close' },
   about: { de: 'Über Body Explorer', en: 'About Body Explorer' },
-  switchLanguage: { de: 'Switch to English', en: 'Auf Deutsch umschalten' },
+  // Named after the language the button switches to; English is named in English either way.
+  switchToEnglish: { de: 'Switch to English', en: 'Switch to English' },
+  switchToLatin: { de: 'Lateinische Namen zeigen', en: 'Show Latin names' },
+  switchToGerman: { de: 'Deutsche Namen zeigen', en: 'Auf Deutsch umschalten' },
   left: { de: 'links', en: 'left' },
   right: { de: 'rechts', en: 'right' },
   aboutIntro: {
@@ -66,8 +80,8 @@ const STRINGS = {
   },
   aboutNames: { de: 'Namen', en: 'Names' },
   aboutNamesText: {
-    de: 'Lateinische Begriffe folgen der Terminologia Anatomica (2. Auflage). Die deutschen Namen wurden für diese App von Hand zusammengestellt und geprüft; wo es keinen gebräuchlichen deutschen Namen gibt, steht der lateinische.',
-    en: 'Latin terms follow Terminologia Anatomica (2nd edition). The German names were compiled and checked by hand for this app; where there is no common German name, the Latin term is shown.',
+    de: 'Lateinische Begriffe folgen der Terminologia Anatomica (2. Auflage). Die deutschen Namen wurden für diese App von Hand zusammengestellt und geprüft; wo es keinen gebräuchlichen deutschen Namen gibt, steht der lateinische. Mit „LA“ an der Sprachtaste zeigt die App alle Teile unter ihrem lateinischen Namen.',
+    en: 'Latin terms follow Terminologia Anatomica (2nd edition). The German names were compiled and checked by hand for this app; where there is no common German name, the Latin term is shown. With “LA” on the language button every part is shown under its Latin name.',
   },
   aboutCode: { de: 'Quellcode', en: 'Source code' },
   aboutCodeText: {
@@ -84,26 +98,46 @@ export type StringKey = keyof typeof STRINGS;
 
 const STORAGE_KEY = 'body-explorer.locale';
 
-function initialLocale(): Locale {
+function initialLanguage(): Language {
   try {
     const stored = localStorage.getItem(STORAGE_KEY);
-    if (stored === 'de' || stored === 'en') return stored;
+    if (stored && (LANGUAGES as readonly string[]).includes(stored)) return stored as Language;
   } catch {
     // Storage can be unavailable (private mode); fall through to the browser language.
   }
   return navigator.language.toLowerCase().startsWith('de') ? 'de' : 'en';
 }
 
-export const i18n = $state({ locale: initialLocale() });
+/** The interface language that goes with a choice on the language button. */
+export function localeOf(language: Language): Locale {
+  return language === 'la' ? 'de' : language;
+}
 
-export function setLocale(locale: Locale): void {
-  i18n.locale = locale;
-  document.documentElement.lang = locale;
+const startLanguage = initialLanguage();
+
+/** `language` is what the button shows and names follow; `locale` is the language of everything else. */
+export const i18n = $state({ language: startLanguage, locale: localeOf(startLanguage) });
+
+export function setLanguage(language: Language): void {
+  i18n.language = language;
+  i18n.locale = localeOf(language);
+  document.documentElement.lang = i18n.locale;
   try {
-    localStorage.setItem(STORAGE_KEY, locale);
+    localStorage.setItem(STORAGE_KEY, language);
   } catch {
     // Not persisted; the choice still holds for this visit.
   }
+}
+
+/** The language after the current one on the button. */
+export function nextLanguage(): Language {
+  return LANGUAGES[(LANGUAGES.indexOf(i18n.language) + 1) % LANGUAGES.length];
+}
+
+/** What the language button says it will do. */
+export function switchLanguageLabel(): string {
+  const next = nextLanguage();
+  return t(next === 'de' ? 'switchToGerman' : next === 'en' ? 'switchToEnglish' : 'switchToLatin');
 }
 
 /** The string in the current language; `{name}` placeholders are filled from `values`. */

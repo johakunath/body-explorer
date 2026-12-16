@@ -32,7 +32,7 @@
   const rows = $derived.by(() => {
     const byTitle = new Map<string, Row>();
     for (const part of parts) {
-      const title = partTitle(part, i18n.locale);
+      const title = partTitle(part, i18n.language);
       const row = byTitle.get(title);
       if (row) row.ids.push(part.id);
       else byTitle.set(title, { title, ids: [part.id] });

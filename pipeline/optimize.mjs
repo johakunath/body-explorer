@@ -6,6 +6,9 @@
  *   content/review/names.csv   every part name with its source, for proofreading
  *
  * Usage: node pipeline/optimize.mjs [file_id ...]   (no ids = all files)
+ *
+ * A run over some files keeps the catalogue entries of all other files as
+ * they are in parts.json.
  */
 import { readFile, writeFile, mkdir, stat } from 'node:fs/promises';
 import path from 'node:path';
@@ -84,9 +87,12 @@ const round = (v, digits = 4) => Number(v.toFixed(digits));
 
 await mkdir(outDir, { recursive: true });
 const catalogue = [];
-const review = [];
 const files = [];
 const usedIds = new Set();
+const previous = only.size ? await readJson(path.join(outDir, 'parts.json')) : null;
+const keptParts = previous ? previous.parts.filter((part) => !only.has(part.file)) : [];
+const keptFiles = previous ? previous.files.filter((file) => !only.has(file.id)) : [];
+for (const part of keptParts) usedIds.add(part.id);
 
 for (const fileCfg of exportCfg.files) {
   const id = fileCfg.id;
@@ -182,7 +188,6 @@ for (const fileCfg of exportCfg.files) {
       center,
       radius,
     });
-    review.push({ system: systemFor(id, meta), en: english, la: names.la, de: names.de });
   }
 
   await doc.transform(meshopt({ encoder: MeshoptEncoder, level: 'medium' }));
@@ -194,12 +199,11 @@ for (const fileCfg of exportCfg.files) {
   console.log(`${id}: ${entries.length} parts, ${before} -> ${after} triangles, ${(bytes / 1024).toFixed(0)} kB`);
 }
 
-if (only.size) {
-  console.log('Partial run: parts.json and the review list are only written when all files are processed.');
-  process.exit(0);
-}
-
+catalogue.push(...keptParts);
 catalogue.sort((a, b) => a.id.localeCompare(b.id));
+files.push(...keptFiles);
+const fileOrder = exportCfg.files.map((file) => file.id);
+files.sort((a, b) => fileOrder.indexOf(a.id) - fileOrder.indexOf(b.id));
 const manifest = {
   version: 2,
   source: {
@@ -215,6 +219,7 @@ await writeFile(path.join(outDir, 'parts.json'), JSON.stringify(manifest) + '\n'
 
 // One row per distinct name (left and right share a row), for proofreading in a spreadsheet.
 const rows = new Map();
+const review = catalogue.map(({ system, en, la, de }) => ({ system, en, la, de }));
 for (const part of review.sort((a, b) => a.system.localeCompare(b.system) || a.en.localeCompare(b.en))) {
   const key = `${part.system}|${part.en}`;
   if (!rows.has(key)) rows.set(key, part);

@@ -8,7 +8,7 @@
   import { linkToPart, partFromHash } from './lib/data/partLinks';
   import type { PlayMode } from './lib/data/play';
   import { SYSTEM_BY_ID, SYSTEMS } from './lib/data/systems';
-  import { i18n, setLocale, t } from './lib/i18n.svelte';
+  import { i18n, nextLanguage, setLanguage, switchLanguageLabel, t } from './lib/i18n.svelte';
   import AboutSheet from './lib/ui/AboutSheet.svelte';
   import BodySwitch from './lib/ui/BodySwitch.svelte';
   import { FEMALE_BODY } from './lib/data/features';
@@ -133,7 +133,7 @@
     if (!selected) return;
     const url = linkToPart(selected.id, location);
     try {
-      if (navigator.share) await navigator.share({ title: partTitle(selected, i18n.locale), url });
+      if (navigator.share) await navigator.share({ title: partTitle(selected, i18n.language), url });
       else {
         await navigator.clipboard.writeText(url);
         say(t('linkCopied'));
@@ -425,11 +425,11 @@
     </button>
     <button
       class="icon-button language"
-      aria-label={t('switchLanguage')}
-      title={t('switchLanguage')}
-      onclick={() => setLocale(i18n.locale === 'de' ? 'en' : 'de')}
+      aria-label={switchLanguageLabel()}
+      title={switchLanguageLabel()}
+      onclick={() => setLanguage(nextLanguage())}
     >
-      {i18n.locale.toUpperCase()}
+      {i18n.language.toUpperCase()}
     </button>
     <button class="icon-button" aria-label={t('about')} title={t('about')} onclick={() => (aboutOpen = true)}>
       <IconInfoCircle size={22} stroke={1.6} />

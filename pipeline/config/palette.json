@@ -29,6 +29,11 @@
   },
   "parts": [
     {
+      "part": "^(Helix|Antihelix|Crura of antihelix|Antitragus|Tragus|Apex of auricle|Auricular tubercle|Anterior notch of auricle|Intertragic incisure|Scapha|Eminentia scaphae|Triangular fossa|Eminentia fossae triangularis|Fossa antihelica|Concha of auricle|Cavity of concha|Cymba conchae|Eminentia conchae)$",
+      "file": "skeleton",
+      "color": "#C4D5D8"
+    },
+    {
       "part": "^Liver$",
       "material": "Organ",
       "color": "#7E3428"

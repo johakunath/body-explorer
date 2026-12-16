@@ -75,4 +75,12 @@ describe('names on screen', () => {
     expect(partSubtitle(part({ en: 'Pancreas', la: 'Pancreas' }), 'en')).toBeNull();
     expect(partSubtitle(part({}), 'en')).toBeNull();
   });
+
+  it('in Latin shows the Latin term, with the German name below', () => {
+    expect(partTitle(part({ de: 'Milz', la: 'Splen' }), 'la')).toBe('Splen');
+    expect(partTitle(part({ de: 'Milz' }), 'la')).toBe('Spleen');
+    expect(partSubtitle(part({ de: 'Milz', la: 'Splen' }), 'la')).toBe('Milz');
+    expect(partSubtitle(part({ la: 'Splen' }), 'la')).toBe('Spleen');
+    expect(partSubtitle(part({ en: 'Trachea', la: 'Trachea' }), 'la')).toBeNull();
+  });
 });

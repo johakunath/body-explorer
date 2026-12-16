@@ -27,8 +27,8 @@
   let { part, focusMode, moreText, onmoretext, onfocus, onfocusmode, onshare, onclose }: Props = $props();
 
   const system = $derived(SYSTEM_BY_ID.get(part.system));
-  const title = $derived(partTitle(part, i18n.locale));
-  const latin = $derived(partSubtitle(part, i18n.locale));
+  const title = $derived(partTitle(part, i18n.language));
+  const subtitle = $derived(partSubtitle(part, i18n.language));
   const text = $derived(textFor(part.id));
   const meta = $derived(
     [system?.label[i18n.locale], part.side ? t(part.side) : null].filter(Boolean).join(' · '),
@@ -38,9 +38,9 @@
 <aside class="card surface" aria-live="polite">
   <header>
     <div class="titles">
-      <h1>{title}</h1>
-      {#if latin}
-        <p class="latin" lang="la">{latin}</p>
+      <h1 lang={i18n.language === 'la' ? 'la' : undefined}>{title}</h1>
+      {#if subtitle}
+        <p class="subtitle" class:latin={i18n.language !== 'la'} lang={i18n.language === 'la' ? undefined : 'la'}>{subtitle}</p>
       {/if}
     </div>
     <button class="icon-button close" aria-label={t('share')} title={t('share')} onclick={onshare}>
@@ -112,11 +112,14 @@
     overflow-wrap: anywhere;
   }
 
-  .latin {
+  .subtitle {
     margin: 4px 0 0;
     font-size: 15px;
-    font-style: italic;
     color: var(--text-2);
+  }
+
+  .latin {
+    font-style: italic;
   }
 
   .close {

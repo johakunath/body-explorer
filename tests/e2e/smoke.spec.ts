@@ -88,9 +88,19 @@ test('the mouse wheel zooms towards the pointer', async ({ page }) => {
   expect((await view()).x).toBeGreaterThan(before.x + 0.05);
 });
 
-test('switches the interface language', async ({ page }) => {
+test('switches the interface language, then to Latin names', async ({ page }) => {
   await page.getByRole('button', { name: 'Switch to English' }).click();
   await expect(chips(page).first()).toHaveText('Skeleton');
+
+  await page.getByRole('button', { name: 'Show Latin names' }).click();
+  // Latin names come with the German interface.
+  await expect(chips(page).first()).toHaveText('Skelett');
+  await page.evaluate(() => (window as unknown as { bodyExplorer: { select(id: string): void } }).bodyExplorer.select('liver'));
+  await expect(page.getByRole('heading', { name: 'Hepar' })).toBeVisible();
+  await expect(page.getByText('Leber', { exact: true })).toBeVisible();
+
+  await page.getByRole('button', { name: 'Deutsche Namen zeigen' }).click();
+  await expect(page.getByRole('heading', { name: 'Leber' })).toBeVisible();
 });
 
 test('a system that starts hidden is downloaded when it is switched on', async ({ page }) => {
@@ -105,6 +115,24 @@ test('a system that starts hidden is downloaded when it is switched on', async (
   await muscles.click();
   await expect(muscles).not.toHaveAttribute('aria-busy', 'true');
   expect(await batches(page)).toBe(INITIAL_BATCHES + 1);
+});
+
+test('the skin is solid on its own and see-through over other systems', async ({ page }) => {
+  const shellSolid = () =>
+    page.evaluate(
+      () => (window as unknown as { bodyExplorer: { viewer: { model: { shellSolid: boolean } } } }).bodyExplorer.viewer.model.shellSolid,
+    );
+  await page.getByRole('button', { name: 'Haut', exact: true }).click();
+  await expect(page.getByRole('button', { name: 'Haut', exact: true })).toHaveAttribute('aria-pressed', 'true');
+  expect(await shellSolid()).toBe(false);
+
+  for (const chip of await chips(page).all()) {
+    if ((await chip.textContent())?.trim() !== 'Haut' && (await chip.getAttribute('aria-pressed')) === 'true') await chip.click();
+  }
+  await expect.poll(shellSolid).toBe(true);
+
+  await page.getByRole('button', { name: 'Skelett', exact: true }).click();
+  await expect.poll(shellSolid).toBe(false);
 });
 
 test('the parts of a system can be listed, hidden one by one and shown again', async ({ page }) => {

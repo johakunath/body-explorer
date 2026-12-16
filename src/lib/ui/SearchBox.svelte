@@ -101,7 +101,7 @@
           onpointermove={() => (active = i)}
           onclick={() => choose(part)}
         >
-          <span class="name">{partTitle(part, i18n.locale)}</span>
+          <span class="name">{partTitle(part, i18n.language)}</span>
           <span class="meta">{meta(part)}</span>
         </li>
       {:else}

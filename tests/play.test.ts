@@ -17,6 +17,14 @@ describe('game and tours', () => {
     expect(ids.filter((id) => !parts.has(id))).toEqual([]);
   });
 
+  it('name every answer and step heading in Latin as well', () => {
+    const names = [
+      ...GAME_TARGETS.map((target) => target.name),
+      ...TOURS.flatMap((tour) => tour.steps.flatMap((step) => (step.name ? [step.name] : []))),
+    ];
+    for (const name of names) expect(name.la.trim()).not.toBe('');
+  });
+
   it('have every text in German and English', () => {
     const texts = [
       ...GAME_TARGETS.flatMap((target) => [target.name, target.question]),
