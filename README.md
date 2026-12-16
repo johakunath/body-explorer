@@ -38,7 +38,7 @@ The project is built in phases. Phases 1 and 2 are done, phase 3 has started.
 | 4 Polish | Performance pass, accessibility, demo GIF, a beating heart and breathing lungs | Planned |
 | 5 Cells | Zoom down to blood cells, immune cells, bacteria and viruses | Later |
 
-Today the app shows 2,436 parts in twelve body systems. A female body was built by swapping the pelvis and the reproductive organs into this male body; it is switched off because the result was not convincing enough, and stays in the code as a preview (`?frau` in the address). Every part has its English name and, with a handful of exceptions, its Latin term. The parts a family is likely to look for (about 950 of them, counting left and right) also have a hand-checked German name; the rest are shown under their Latin term, as German anatomy books do.
+Today the app shows 2,438 parts in twelve body systems. A female body was built by swapping the pelvis and the reproductive organs into this male body; it is switched off because the result was not convincing enough, and stays in the code as a preview (`?frau` in the address). Every part has its English name and, with a handful of exceptions, its Latin term. The parts a family is likely to look for (about 950 of them, counting left and right) also have a hand-checked German name; the rest are shown under their Latin term, as German anatomy books do.
 
 ## How it works
 
@@ -52,7 +52,7 @@ Z-Anatomy .blend ──► Blender (headless) ──► raw glTF ──► glTF-
 - **Models.** The anatomy comes from [Z-Anatomy](https://github.com/Z-Anatomy/Models-of-human-anatomy), an open atlas built on BodyParts3D. A scripted pipeline exports the parts from a pinned version of the source file, bakes a calm colour palette into the vertices, reduces 4.7 million triangles to 1.9 million and compresses the result to 17 MB in nine files. Only the systems visible at the start (8 MB) are downloaded before the body appears; the others follow when they are first switched on.
 - **Rendering.** [three.js](https://threejs.org/). Each model file is drawn as one `BatchedMesh`, so several hundred parts cost a handful of draw calls while every part can still be hidden or tapped on its own. Frames are only rendered when something changes, which keeps a tablet cool.
 - **Interface.** [Svelte 5](https://svelte.dev/) and plain CSS. No UI framework.
-- **Names and search.** Latin terms come from Terminologia Anatomica. German names are kept in one hand-checked list, [`content/names/curated.json`](content/names/curated.json); the pipeline writes every name the app shows to [`content/review/names.csv`](content/review/names.csv) for review. Search covers German, English and Latin, ignores accents and accepts "ae" for "ä".
+- **Names and search.** Latin terms come from Terminologia Anatomica. German names are kept in one hand-checked list, [`content/names/curated.json`](content/names/curated.json); the pipeline writes every name the app shows to [`content/review/names.csv`](content/review/names.csv) for review. Search covers German, English and Latin, ignores accents and accepts "ae" for "ä". The language button goes German, English, Latin; Latin shows every part under its Latin term, with the German name below.
 - **Offline.** A service worker precaches the app and all models on the first visit.
 
 ### Layout

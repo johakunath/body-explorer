@@ -73,20 +73,26 @@ def pick(source):
 
 
 def pick_file(file_cfg):
-    """All objects of one output file, minus those that already belong to the files it lists in "excludeFiles"."""
+    """All objects of one output file, minus those that already belong to the files it lists in "excludeFiles".
+
+    Also returns, by object name, how far a source with "inset" moves its surfaces inwards.
+    """
     taken = set()
     for other_id in file_cfg.get("excludeFiles", []):
         other = next(f for f in cfg["files"] if f["id"] == other_id)
         for source in other["sources"]:
             taken.update(obj.name for obj in pick(source))
     objs = []
+    insets = {}
     seen = set(taken)
     for source in file_cfg["sources"]:
         for obj in pick(source):
             if obj.name not in seen:
                 seen.add(obj.name)
                 objs.append(obj)
-    return objs
+                if source.get("inset"):
+                    insets[obj.name] = source["inset"]
+    return objs, insets
 
 
 def reveal(layer_coll):
@@ -127,7 +133,7 @@ for file_cfg in cfg["files"]:
         if any(lc.name == s["collection"] for s in file_cfg["sources"]):
             reveal(lc)
 
-    objs = pick_file(file_cfg)
+    objs, insets = pick_file(file_cfg)
 
     for obj in objs:
         prepare(obj, file_cfg)
@@ -156,6 +162,12 @@ for file_cfg in cfg["files"]:
             mesh.flip_normals()
         mesh.polygons.foreach_set("use_smooth", [True] * len(mesh.polygons))
         mesh.update()
+        inset = insets.get(obj.name)
+        if inset:
+            # Surfaces taken from the skin (the ear) sit just under it, so the two never overlap.
+            for vertex in mesh.vertices:
+                vertex.co -= vertex.normal * inset
+            mesh.update()
 
         name = obj.name
         obj.name = name + ".__src"

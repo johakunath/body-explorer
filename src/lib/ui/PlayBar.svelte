@@ -35,7 +35,7 @@
   const stepName = $derived.by(() => {
     if (!step) return '';
     const part = parts.get(step.part);
-    return step.name?.[i18n.locale] ?? (part ? partTitle(part, i18n.locale) : '');
+    return step.name?.[i18n.language] ?? (part ? partTitle(part, i18n.language) : '');
   });
 
   function showStep(index: number) {
@@ -83,7 +83,7 @@
     if (mode.kind !== 'game' || solved || !id) return;
     if (target.ids.includes(id)) return solve('right');
     const part = parts.get(id);
-    wrongName = part ? partTitle(part, i18n.locale) : '';
+    wrongName = part ? partTitle(part, i18n.language) : '';
     outcome = 'wrong';
   }
 
@@ -128,7 +128,7 @@
       {/if}
     </footer>
   {:else}
-    <h1>{solved ? target.name[i18n.locale] : target.question[i18n.locale]}</h1>
+    <h1>{solved ? target.name[i18n.language] : target.question[i18n.locale]}</h1>
     <p class="text" class:good={outcome === 'right'} role="status">
       {#if outcome === 'ask'}
         {t('gameHint')}

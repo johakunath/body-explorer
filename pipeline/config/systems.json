@@ -104,6 +104,11 @@
   },
   "merge": [
     {
+      "file": "skeleton",
+      "name": "^(Helix|Antihelix|Crura of antihelix|Antitragus|Tragus|Apex of auricle|Auricular tubercle|Anterior notch of auricle|Intertragic incisure|Scapha|Eminentia scaphae|Triangular fossa|Eminentia fossae triangularis|Fossa antihelica|Concha of auricle|Cavity of concha|Cymba conchae|Eminentia conchae)$",
+      "as": "Auricular cartilage"
+    },
+    {
       "file": "skin",
       "as": "Skin",
       "side": false

@@ -104,6 +104,9 @@
  "Auditory tube": {
   "de": "Ohrtrompete"
  },
+ "Auricular cartilage": {
+  "de": "Ohrknorpel"
+ },
  "Axillary artery": {
   "de": "Achselarterie"
  },
@@ -942,6 +945,9 @@
  },
  "Mucosa of nasal cavity": {
   "de": "Nasenschleimhaut"
+ },
+ "Musculophrenic artery": {
+  "la": "Arteria musculophrenica"
  },
  "Nasal bone": {
   "de": "Nasenbein"

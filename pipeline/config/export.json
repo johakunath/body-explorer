@@ -24,6 +24,14 @@
           "types": [
             "MESH"
           ]
+        },
+        {
+          "collection": "9: Regions of human body",
+          "types": [
+            "MESH"
+          ],
+          "include": "^(Helix|Antihelix|Crura of antihelix|Antitragus|Tragus|Apex of auricle|Auricular tubercle|Anterior notch of auricle|Intertragic incisure|Scapha|Eminentia scaphae|Triangular fossa|Eminentia fossae triangularis|Fossa antihelica|Concha of auricle|Cavity of concha|Cymba conchae|Eminentia conchae)$",
+          "inset": 0.0015
         }
       ]
     },

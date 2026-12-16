@@ -52,15 +52,12 @@ export class BodyModel {
   private readonly byInstance = new Map<BatchedMesh, string[]>();
   private readonly pickable: BatchedMesh[] = [];
   private readonly material = new MeshStandardMaterial({ vertexColors: true, roughness: 0.62, metalness: 0 });
-  private readonly shellMaterial = new MeshStandardMaterial({
-    vertexColors: true,
-    roughness: 0.8,
-    metalness: 0,
-    transparent: true,
-    opacity: 0.3,
-    // The shell must never hide what is inside it.
-    depthWrite: false,
-  });
+  /**
+   * The skin. Alone it is drawn solid; with anything inside it, it turns
+   * see-through, clearer where it faces the camera and denser towards its
+   * outline, so the body keeps its shape without hiding what is inside.
+   */
+  private readonly shellMaterial = createShellMaterial();
   /** Stand-in for `material` while one part is in focus: the rest of the body fades to a faint outline. */
   private readonly ghostMaterial = new MeshStandardMaterial({
     vertexColors: true,
@@ -111,6 +108,7 @@ export class BodyModel {
     this.files = catalogue.files;
     this.partsById = new Map(catalogue.parts.map((p) => [p.id, p]));
     for (const system of systems) this.visibleSystems.add(system);
+    this.updateShell();
 
     const files = this.files.filter(
       (file) => this.needed(file, body) && file.systems.some((system) => this.visibleSystems.has(system)),
@@ -271,6 +269,21 @@ export class BodyModel {
     for (const handle of this.handles.values()) {
       if (handle.part.system === system) handle.batch.setVisibleAt(handle.instanceId, this.shouldShow(handle.part));
     }
+    this.updateShell();
+  }
+
+  /** Whether the skin is drawn solid: only while no system inside it is shown. */
+  get shellSolid(): boolean {
+    return !this.shellMaterial.transparent;
+  }
+
+  private updateShell(): void {
+    const shellSystems = new Set(this.files.filter((file) => file.shell).flatMap((file) => file.systems));
+    const solid = ![...this.visibleSystems].some((system) => !shellSystems.has(system));
+    if (solid === this.shellSolid) return;
+    this.shellMaterial.transparent = !solid;
+    this.shellMaterial.depthWrite = solid;
+    this.shellMaterial.needsUpdate = true;
   }
 
   /** Hide or show single parts. A shown part still needs its system to be visible. */
@@ -355,4 +368,32 @@ export class BodyModel {
     this.shellMaterial.dispose();
     this.ghostMaterial.dispose();
   }
+}
+
+/** How opaque the see-through skin is where it faces the camera, and at its outline. */
+const SHELL_FACE_OPACITY = 0.42;
+const SHELL_EDGE_OPACITY = 0.95;
+
+function createShellMaterial(): MeshStandardMaterial {
+  const material = new MeshStandardMaterial({
+    vertexColors: true,
+    roughness: 0.8,
+    metalness: 0,
+    transparent: true,
+    // The see-through shell must never hide what is inside it.
+    depthWrite: false,
+  });
+  material.onBeforeCompile = (shader) => {
+    shader.fragmentShader = shader.fragmentShader.replace(
+      '#include <opaque_fragment>',
+      /* glsl */ `
+      #ifndef OPAQUE
+        float facing = abs(dot(normalize(normal), normalize(vViewPosition)));
+        float rim = 1.0 - facing;
+        diffuseColor.a = mix(${SHELL_FACE_OPACITY.toFixed(2)}, ${SHELL_EDGE_OPACITY.toFixed(2)}, rim);
+      #endif
+      #include <opaque_fragment>`,
+    );
+  };
+  return material;
 }

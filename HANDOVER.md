@@ -4,13 +4,13 @@ Short status notes, updated at the end of every phase. Finished phases are in
 [docs/phase-log.md](docs/phase-log.md); notes for AI tools are in
 [AGENTS.md](AGENTS.md).
 
-## Now (2026-12-15)
+## Now (2026-12-16)
 
 - Phases 1, 2, 2b, 2c and 2d (the female body) are done and merged; the app
   is at https://johakunath.github.io/body-explorer/
 - Phase 3, short texts, has its first batch merged; the texts themselves
   still wait for a review.
-- Twelve systems, 2,436 parts, ten model files (17 MB, about 1.9 million
+- Twelve systems, 2,438 parts, ten model files (17 MB, about 1.9 million
   triangles).
 - **The female body is switched off (2026-12-15).** A male body with a
   swapped pelvis and organs was not good enough. The switch "Mann / Frau" is
@@ -19,6 +19,50 @@ Short status notes, updated at the end of every phase. Finished phases are in
   https://johakunath.github.io/body-explorer/?frau – that is where work on it
   can continue. What was built is described in
   [docs/phase-log.md](docs/phase-log.md), phase 2d.
+
+## Feedback round (2026-12-16)
+
+**State:** built and tested, waiting for the pull request to be merged.
+
+### What changed
+
+- **Ear cartilage.** Each ear now has its cartilage ("Ohrknorpel", Cartilago
+  auriculae), in the skeleton, in the same light blue as the nose cartilage.
+  The source model has no ear cartilage of its own, so it was made from the
+  shape of the outer ear in the skin, set a little under the skin. The
+  earlobe is left out, because it has no cartilage.
+- **Latin.** The language button at the bottom right now goes DE → EN → LA.
+  With LA every part is called by its Latin name, with the German name below
+  it; buttons and texts stay German. The game answers and tour headings are
+  in Latin too. In DE and EN the Latin name was already shown as the second
+  line on the card; that stays.
+- **Skin.** On its own the skin is now solid. With anything else switched on
+  it is see-through, but stronger at its outline, so the body shape is clear
+  without hiding the organs.
+- **A Latin typo fixed:** "Arteria musculophrenica" (the source said
+  "musculoohrenica").
+
+### Test on the tablet
+
+1. Switch on only "Haut": the body is solid and skin-coloured.
+2. Switch on "Skelett" as well: the skin turns see-through, the outline stays
+   clearly visible. Is the balance right, or should it be more or less solid?
+3. Switch "Haut" off and look at the head from the side: the ears are there
+   as light blue cartilage. Tap one: "Ohrknorpel".
+4. Tap the language button twice until it says "LA": the card says
+   "Cartilago auriculae" with "Ohrknorpel" below. Search for "Leber" and
+   pick it: "Hepar".
+5. Start the find-it game in LA: once found, the answer is in Latin.
+
+### Content to review
+
+- The Latin names of the game answers and tour headings were added by the
+  AI: Cor, Pulmones, Hepar, Gaster, Intestinum tenue, Intestinum crassum,
+  Ren, Vesica urinaria, Lien, Trachea, Os femoris, Patella, Mandibula,
+  Clavicula, Scapula, Tibia, Nasus, Bronchi principales, Aorta. They follow
+  the names the parts already have in the app (for example "Lien", not
+  "Splen", for the spleen).
+- The German name "Ohrknorpel".
 
 ## Phase 3 – Short texts (2026-12-14)
 
@@ -69,8 +113,9 @@ parts should get a text next.
   continuous rendering while they run, so they get a switch. A stomach or
   bowel that visibly squeezes needs the surface itself to deform and is a
   larger piece of work; not scheduled.
-- **Skin** is the last button ("Haut"), off at the start, see-through and not
-  tappable. Open question from the user's side: start with it on, or solid?
+- **Skin** is the last button ("Haut"), off at the start and not tappable;
+  since 2026-12-16 solid on its own, see-through over other systems. Still
+  open: start with it on?
 
 ## Open from phase 2
 

@@ -52,8 +52,8 @@ They are large, generated or binary. Reading or grepping them wastes context.
 | Texts of the tours and the game (medical content) | `content/play/tours.json`, `content/play/game.json`; types in `src/lib/data/play.ts` |
 | Short texts on the part card (medical content, two depths) | `content/texts/parts.json`; lookup in `src/lib/data/texts.ts`; checked by `tests/texts.test.ts` |
 | Links to a part (`#spleen`, `#milz`) | `src/lib/data/partLinks.ts` |
-| Interface texts (German and English) | `src/lib/i18n.svelte.ts` |
-| Which name a part shows | `src/lib/data/names.ts` |
+| Interface texts (German and English), language button DE / EN / LA | `src/lib/i18n.svelte.ts` |
+| Which name a part shows (LA: Latin names, German interface) | `src/lib/data/names.ts` |
 | Search ranking and umlaut folding | `src/lib/search.ts` |
 | System order, labels, icons, visible at start | `src/lib/data/systems.ts` |
 | Colours and shared look of the panels | `src/app.css` (each component has its own `<style>`) |
@@ -85,6 +85,8 @@ the other (pelvic bones). Run it again after a full `npm run models`.
   needs a credit there, in the README and in the About sheet.
 - Public portfolio repository: no personal data in code, docs or commits.
 - Interface is German first, English second. Every string needs both.
+  Latin (LA on the language button) changes only part names; game answers
+  and tour headings also carry a `la` name (`tests/play.test.ts`).
 - Rendering is on demand: after changing the scene set `dirty = true` in
   `Viewer`; do not add a permanent render loop without a switch.
 - One `BatchedMesh` per model file; colours live in vertices. Per-part
@@ -112,9 +114,12 @@ and the `rules` in `pipeline/config/systems.json`. Then rebuild the models and
 update `SYSTEM_COUNT` in `tests/e2e/smoke.spec.ts`.
 
 **Rebuild one model file.** `node pipeline/run-blender.mjs muscles`, then
-`node pipeline/optimize.mjs` without arguments (only a full run rewrites
-`parts.json` and the review list). Commit the changed files in
-`public/models/` and `content/review/`.
+`node pipeline/optimize.mjs muscles`: it rewrites that `.glb`, its entries in
+`parts.json` and the review list, and keeps every other file's entries as they
+are. Commit the changed files in `public/models/` and `content/review/`.
+Blender versions tessellate curves differently and the glTF exporter of 4.2.5
+fails on this source: re-exporting a file can change parts nobody touched
+(vessels, nerves), so compare before committing and re-export only what changed.
 
 **Drive the app from a test or script.** `window.bodyExplorer` exposes
 `viewer`, `select`, `reveal`, `setSystem`, `setPartsVisible`, `openList`,
@@ -133,3 +138,7 @@ update `SYSTEM_COUNT` in `tests/e2e/smoke.spec.ts`.
   insertions. Part ids are derived by `partId()` in `pipeline/lib/naming.mjs`
   (`Femur.l` → `femur-l`).
 - Raw Blender exports live in `.cache/raw/` (not in git).
+- The source has no ear cartilage mesh. `auricular-cartilage-l/-r` is built
+  from the skin's outer-ear patches (earlobe left out, it has no cartilage),
+  moved 1.5 mm inwards by the source's `inset` in `export.json` and merged in
+  `systems.json`.

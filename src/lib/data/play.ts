@@ -1,11 +1,12 @@
 import gameJson from '../../../content/play/game.json';
 import toursJson from '../../../content/play/tours.json';
 import type { SystemId } from './catalogue';
-import type { Locale } from '../i18n.svelte';
+import type { Language, Locale } from '../i18n.svelte';
 
 /** One round of the "find it" game. Texts live in content/play/game.json. */
 export interface GameTarget {
-  name: Record<Locale, string>;
+  /** The answer, also in Latin for the language button's third choice. */
+  name: Record<Language, string>;
   question: Record<Locale, string>;
   /** Tapping any of these parts counts as found. */
   ids: string[];
@@ -23,7 +24,7 @@ export interface TourStep {
   /** Parts highlighted together with it. */
   with?: string[];
   /** Heading, when the step shows a group rather than the single part. */
-  name?: Record<Locale, string>;
+  name?: Record<Language, string>;
   de: string;
   en: string;
 }
